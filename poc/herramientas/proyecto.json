@@ -1,0 +1,7 @@
+{
+  "descripcion": "Configuracion versionada de la PoC DistriBAC (2026-006). SIN secretos: solo dice DONDE estan.",
+  "credenciales": {
+    "variable_entorno": "PP_SECRETS_FILE",
+    "rutas_por_defecto": ["~/projects/pp_secrets.env"]
+  }
+}

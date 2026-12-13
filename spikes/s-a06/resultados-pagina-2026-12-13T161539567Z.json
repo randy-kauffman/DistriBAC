@@ -1,0 +1,67 @@
+[
+ {
+  "mb": 2,
+  "bytes": 2097152,
+  "leido": true,
+  "msLectura": 207,
+  "A": "ok",
+  "aStatus": 200,
+  "aMs": 1391,
+  "aBytes": 2097152,
+  "descargaA": "respuesta-a.txt",
+  "B": "ok bytes=2,097,152 ms=1,111",
+  "descargaB": "respuesta-b.txt"
+ },
+ {
+  "mb": 5,
+  "bytes": 5242880,
+  "leido": true,
+  "msLectura": 303,
+  "A": "ok",
+  "aStatus": 200,
+  "aMs": 1469,
+  "aBytes": 5242880,
+  "descargaA": "respuesta-a.txt",
+  "B": "ok bytes=5,242,880 ms=1,436",
+  "descargaB": "sin evento"
+ },
+ {
+  "mb": 10,
+  "bytes": 10485760,
+  "leido": true,
+  "msLectura": 638,
+  "A": "ok",
+  "aStatus": 200,
+  "aMs": 3604,
+  "aBytes": 10485760,
+  "descargaA": "respuesta-a.txt",
+  "B": "ok bytes=10,485,760 ms=2,485",
+  "descargaB": "sin evento"
+ },
+ {
+  "mb": 20,
+  "bytes": 20971520,
+  "leido": true,
+  "msLectura": 1606,
+  "A": "ok",
+  "aStatus": 200,
+  "aMs": 5566,
+  "aBytes": 20971520,
+  "descargaA": "respuesta-a.txt",
+  "B": "ok bytes=20,971,520 ms=4,362",
+  "descargaB": "sin evento"
+ },
+ {
+  "mb": 30,
+  "bytes": 31457280,
+  "leido": true,
+  "msLectura": 3246,
+  "A": "ok",
+  "aStatus": 200,
+  "aMs": 9061,
+  "aBytes": 31457280,
+  "descargaA": "respuesta-a.txt",
+  "B": "ok bytes=31,457,280 ms=6,805",
+  "descargaB": "sin evento"
+ }
+]

@@ -1,0 +1,65 @@
+[
+ {
+  "bytes": 102400,
+  "status": 200,
+  "ms": 485,
+  "eco": 102400,
+  "hashOk": true
+ },
+ {
+  "bytes": 1048576,
+  "status": 200,
+  "ms": 505,
+  "eco": 1048576,
+  "hashOk": true
+ },
+ {
+  "bytes": 2097152,
+  "status": 200,
+  "ms": 601,
+  "eco": 2097152,
+  "hashOk": true
+ },
+ {
+  "bytes": 5242880,
+  "status": 200,
+  "ms": 926,
+  "eco": 5242880,
+  "hashOk": true
+ },
+ {
+  "bytes": 10485760,
+  "status": 200,
+  "ms": 1885,
+  "eco": 10485760,
+  "hashOk": true
+ },
+ {
+  "bytes": 20971520,
+  "status": 200,
+  "ms": 3815,
+  "eco": 20971520,
+  "hashOk": true
+ },
+ {
+  "bytes": 31457280,
+  "status": 200,
+  "ms": 5406,
+  "eco": 31457280,
+  "hashOk": true
+ },
+ {
+  "bytes": 52428800,
+  "status": 200,
+  "ms": 11380,
+  "eco": 52428800,
+  "hashOk": true
+ },
+ {
+  "bytes": 83886080,
+  "status": 200,
+  "ms": 15536,
+  "eco": 83886080,
+  "hashOk": true
+ }
+]

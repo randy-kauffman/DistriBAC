@@ -1,0 +1,188 @@
+{
+  "marca": "061218",
+  "escenarios": {
+    "E1 PATCH ownerid": {
+      "http": 204,
+      "error": null,
+      "invocaciones": [
+        {
+          "mensaje": "Update",
+          "tabla": "item",
+          "registro": "A",
+          "profundidad": 1,
+          "padre": "Update item",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owningbusinessunit,sanic_dbac_s2_itemid"
+        }
+      ],
+      "duenos": {
+        "P": "user11",
+        "H1": "user11",
+        "H2": "user11",
+        "A": "user12",
+        "B": "user11"
+      }
+    },
+    "E2 PATCH ownerid + nota": {
+      "http": 204,
+      "error": null,
+      "invocaciones": [
+        {
+          "mensaje": "Update",
+          "tabla": "item",
+          "registro": "A",
+          "profundidad": 1,
+          "padre": "Update item",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owningbusinessunit,sanic_dbac_s2_itemid,sanic_dbac_s2_nota"
+        }
+      ],
+      "duenos": {
+        "P": "user11",
+        "H1": "user11",
+        "H2": "user11",
+        "A": "user11",
+        "B": "user11"
+      }
+    },
+    "E3 arrastrar con AssignRequest": {
+      "http": 204,
+      "error": null,
+      "invocaciones": [
+        {
+          "mensaje": "Update",
+          "tabla": "item",
+          "registro": "A",
+          "profundidad": 1,
+          "padre": "Update item",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owningbusinessunit,sanic_dbac_s2_itemid"
+        },
+        {
+          "mensaje": "Assign",
+          "tabla": "item",
+          "registro": "B",
+          "profundidad": 2,
+          "padre": "Upsert none",
+          "atributos": null
+        },
+        {
+          "mensaje": "Update",
+          "tabla": "item",
+          "registro": "B",
+          "profundidad": 2,
+          "padre": "Assign item",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owneridyominame,owningbusinessunit,owninguser,sanic_dbac_s2_itemid"
+        },
+        {
+          "mensaje": "Assign",
+          "tabla": "padre",
+          "registro": "P",
+          "profundidad": 2,
+          "padre": "Upsert none",
+          "atributos": null
+        },
+        {
+          "mensaje": "Update",
+          "tabla": "padre",
+          "registro": "P",
+          "profundidad": 2,
+          "padre": "Assign padre",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owneridyominame,owningbusinessunit,owninguser,sanic_dbac_s2_padreid"
+        },
+        {
+          "mensaje": "Update",
+          "tabla": "hijo",
+          "registro": "H1",
+          "profundidad": 2,
+          "padre": "Assign padre",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owneridyominame,owningbusinessunit,owninguser,sanic_dbac_s2_hijoid"
+        },
+        {
+          "mensaje": "Update",
+          "tabla": "hijo",
+          "registro": "H2",
+          "profundidad": 2,
+          "padre": "Assign padre",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owneridyominame,owningbusinessunit,owninguser,sanic_dbac_s2_hijoid"
+        }
+      ],
+      "duenos": {
+        "P": "user12",
+        "H1": "user12",
+        "H2": "user12",
+        "A": "user12",
+        "B": "user12"
+      }
+    },
+    "E4 arrastrar con Update": {
+      "http": 204,
+      "error": null,
+      "invocaciones": [
+        {
+          "mensaje": "Update",
+          "tabla": "item",
+          "registro": "A",
+          "profundidad": 1,
+          "padre": "Update item",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owningbusinessunit,sanic_dbac_s2_itemid"
+        },
+        {
+          "mensaje": "Update",
+          "tabla": "item",
+          "registro": "B",
+          "profundidad": 2,
+          "padre": "Update item",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owningbusinessunit,sanic_dbac_s2_itemid"
+        },
+        {
+          "mensaje": "Update",
+          "tabla": "padre",
+          "registro": "P",
+          "profundidad": 2,
+          "padre": "Update padre",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owningbusinessunit,sanic_dbac_s2_padreid"
+        },
+        {
+          "mensaje": "Update",
+          "tabla": "hijo",
+          "registro": "H1",
+          "profundidad": 2,
+          "padre": "Update padre",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owneridyominame,owningbusinessunit,owninguser,sanic_dbac_s2_hijoid"
+        },
+        {
+          "mensaje": "Update",
+          "tabla": "hijo",
+          "registro": "H2",
+          "profundidad": 2,
+          "padre": "Update padre",
+          "atributos": "modifiedby,modifiedon,modifiedonbehalfby,ownerid,owneridyominame,owningbusinessunit,owninguser,sanic_dbac_s2_hijoid"
+        }
+      ],
+      "duenos": {
+        "P": "user11",
+        "H1": "user11",
+        "H2": "user11",
+        "A": "user11",
+        "B": "user11"
+      }
+    },
+    "E5 fallar": {
+      "http": 400,
+      "error": "S2-FALLA: reversion de prueba",
+      "invocaciones": [],
+      "duenos": {
+        "P": "user11",
+        "H1": "user11",
+        "H2": "user11",
+        "A": "user11",
+        "B": "user11"
+      },
+      "duenos_antes": {
+        "P": "user11",
+        "H1": "user11",
+        "H2": "user11",
+        "A": "user11",
+        "B": "user11"
+      }
+    }
+  }
+}

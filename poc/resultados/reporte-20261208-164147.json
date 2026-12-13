@@ -1,0 +1,225 @@
+{
+ "ventana_minutos": 60,
+ "eventos": 15,
+ "por_estado": {
+  "Pendiente": 7,
+  "Aceptado": 8
+ },
+ "por_oficial": {
+  "# User 6": {
+   "Pendiente": 7,
+   "Aceptado": 8
+  }
+ },
+ "tiempos": {
+  "dispositivo_a_creacion_servidor": {
+   "n": 15,
+   "min_s": 91.0,
+   "mediana_s": 141.0,
+   "p90_s": 2131.0,
+   "max_s": 2152.0
+  },
+  "dispositivo_a_validacion_final": {
+   "n": 15,
+   "min_s": 91.0,
+   "mediana_s": 141.0,
+   "p90_s": 2131.0,
+   "max_s": 2152.0
+  }
+ },
+ "fotos": [
+  {
+   "evento": "DBAC-C67E-0003 · ENTREGAR · 153618",
+   "columna": "foto1",
+   "bytes": 528388,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0003 · ENTREGAR · 153618",
+   "columna": "foto2",
+   "bytes": 497147,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0003 · ENTREGAR · 153618",
+   "columna": "foto3",
+   "bytes": 575537,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0020 · ENTREGAR · 162459",
+   "columna": "foto1",
+   "bytes": 638162,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0020 · ENTREGAR · 162459",
+   "columna": "foto2",
+   "bytes": 675559,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0020 · ENTREGAR · 162459",
+   "columna": "foto3",
+   "bytes": 638028,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0021 · ENTREGAR · 162519",
+   "columna": "foto1",
+   "bytes": 672613,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0021 · ENTREGAR · 162519",
+   "columna": "foto2",
+   "bytes": 662069,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0021 · ENTREGAR · 162519",
+   "columna": "foto3",
+   "bytes": 671444,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0022 · ENTREGAR · 162539",
+   "columna": "foto1",
+   "bytes": 638646,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0022 · ENTREGAR · 162539",
+   "columna": "foto2",
+   "bytes": 620537,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0022 · ENTREGAR · 162539",
+   "columna": "foto3",
+   "bytes": 590147,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0023 · ENTREGAR · 162606",
+   "columna": "foto1",
+   "bytes": 564910,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0023 · ENTREGAR · 162606",
+   "columna": "foto2",
+   "bytes": 586018,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0023 · ENTREGAR · 162606",
+   "columna": "foto3",
+   "bytes": 574438,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0024 · ENTREGAR · 162633",
+   "columna": "foto1",
+   "bytes": 587065,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0024 · ENTREGAR · 162633",
+   "columna": "foto2",
+   "bytes": 656025,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0024 · ENTREGAR · 162633",
+   "columna": "foto3",
+   "bytes": 676047,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0025 · ENTREGAR · 162654",
+   "columna": "foto1",
+   "bytes": 670718,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0025 · ENTREGAR · 162654",
+   "columna": "foto2",
+   "bytes": 693908,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0025 · ENTREGAR · 162654",
+   "columna": "foto3",
+   "bytes": 664654,
+   "ancho": 480,
+   "alto": 640
+  }
+ ],
+ "pendientes": [
+  {
+   "evento": "DBAC-C67E-0003 · ENTREGAR · 153618",
+   "minutos_esperando": 29.6,
+   "declaradas": 3
+  },
+  {
+   "evento": "DBAC-C67E-0020 · ENTREGAR · 162459",
+   "minutos_esperando": 14.1,
+   "declaradas": 3
+  },
+  {
+   "evento": "DBAC-C67E-0021 · ENTREGAR · 162519",
+   "minutos_esperando": 13.5,
+   "declaradas": 3
+  },
+  {
+   "evento": "DBAC-C67E-0022 · ENTREGAR · 162539",
+   "minutos_esperando": 13.4,
+   "declaradas": 3
+  },
+  {
+   "evento": "DBAC-C67E-0023 · ENTREGAR · 162606",
+   "minutos_esperando": 13.2,
+   "declaradas": 3
+  },
+  {
+   "evento": "DBAC-C67E-0024 · ENTREGAR · 162633",
+   "minutos_esperando": 13.1,
+   "declaradas": 3
+  },
+  {
+   "evento": "DBAC-C67E-0025 · ENTREGAR · 162654",
+   "minutos_esperando": 13.0,
+   "declaradas": 3
+  }
+ ],
+ "sync_errors": [
+  {
+   "hora": "2026-12-08T22:14:05Z",
+   "oficial": "# User 6",
+   "mensaje": "user with id 8b7e8cca-6116-f111-8342-000d3a316609 does not have AppendToAccess right(s) for record with id 2186d0df-3cf3-f111-a5eb-000d3a306299 of entity Assignment (card). Consider assigning a role w",
+   "accion": "Create"
+  }
+ ],
+ "duplicados_por_client_id": []
+}

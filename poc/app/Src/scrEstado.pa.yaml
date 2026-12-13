@@ -1,0 +1,459 @@
+# ************************************************************************************************
+# Generado por app/generar_src.py (DistriBAC PoC). No editar a mano: se pierde en el proximo despliegue.
+# ************************************************************************************************
+Screens:
+  scrEstado:
+    Properties:
+      Fill: |-
+        =cBg
+    Children:
+      - recSHdr:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =0
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =120
+            Fill: |-
+              =cTeal
+            BorderThickness: |-
+              =0
+      - lblSTitulo:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Estado de envíos"
+            X: |-
+              =150
+            Y: |-
+              =14
+            Width: |-
+              =Parent.Width - 170
+            Height: |-
+              =48
+            Size: |-
+              =cFsTitulo
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblSSync:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gblSyncTexto
+            X: |-
+              =150
+            Y: |-
+              =66
+            Width: |-
+              =Parent.Width - 170
+            Height: |-
+              =40
+            Size: |-
+              =cFsSm
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+            Fill: |-
+              =gblSyncColor
+      - btnSVolver:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="‹ Volver"
+            X: |-
+              =12
+            Y: |-
+              =30
+            Width: |-
+              =126
+            Height: |-
+              =60
+            OnSelect: |-
+              =Navigate(scrLista, ScreenTransition.None)
+            Fill: |-
+              =RGBA(255,255,255,0.18)
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            DisplayMode: |-
+              =DisplayMode.Edit
+            Size: |-
+              =cFs
+            HoverFill: |-
+              =RGBA(255,255,255,0.18)
+            PressedFill: |-
+              =cTealDark
+            BorderThickness: |-
+              =0
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Semibold
+      - txtSDispositivo:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: |-
+              =20
+            Y: |-
+              =130
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =56
+            Default: |-
+              =varDispositivo
+            HintText: |-
+              ="Nombre de este teléfono (ej. Android-Pixel / iPhone-12)"
+            Size: |-
+              =cFsSm
+            Font: |-
+              =Font.'Segoe UI'
+            BorderColor: |-
+              =cLine
+            BorderThickness: |-
+              =1
+            OnChange: |-
+              =Set(varDispositivo, Self.Text);
+              ClearCollect(colPrefs, {dispositivo: Self.Text});
+              IfError(SaveData(colPrefs, "dbacPrefs"), Blank())
+      - lblSPend:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="▲ Sin confirmar por el servidor: " & CountRows(Filter('DBAC Events', Validation = 'Validation (DBAC Events)'.Pending))
+            X: |-
+              =20
+            Y: |-
+              =200
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =44
+            Size: |-
+              =cFs
+            Color: |-
+              =cWarn
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblSEsp:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="✓ Aceptados por el servidor: " & CountRows(Filter('DBAC Events', Validation = 'Validation (DBAC Events)'.Accepted))
+            X: |-
+              =20
+            Y: |-
+              =246
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =44
+            Size: |-
+              =cFs
+            Color: |-
+              =cMuted
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblSOk:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="✓ Sincronizados y aceptados: " & CountRows(Filter('DBAC Events', Validation = 'Validation (DBAC Events)'.Accepted))
+            X: |-
+              =20
+            Y: |-
+              =292
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =44
+            Size: |-
+              =cFs
+            Color: |-
+              =cOk
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblSRej:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="✖ Rechazados (marcados por el servidor): " & CountRows(Filter('DBAC Events', Validation = 'Validation (DBAC Events)'.Rejected))
+            X: |-
+              =20
+            Y: |-
+              =338
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =44
+            Size: |-
+              =cFs
+            Color: |-
+              =cBad
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblSRev:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="✖ Rechazados y revertidos en el teléfono: " & CountRows(Filter(colIntentos, DateDiff(hora, Now(), TimeUnit.Minutes) > 2 && CountRows(Filter('DBAC Events', 'Client Id' = cid)) = 0))
+                  & If(gblSync = "ok", "", "  (se confirma cuando termina de sincronizar)")
+            X: |-
+              =20
+            Y: |-
+              =384
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =70
+            Size: |-
+              =cFs
+            Color: |-
+              =cBad
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Top
+      - btnSDevice:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="Abrir estado del dispositivo / errores de sincronización"
+            X: |-
+              =20
+            Y: |-
+              =462
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =76
+            OnSelect: |-
+              =ShowHostInfo(HostInfo.OfflineSync)
+            Fill: |-
+              =cTealDark
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            DisplayMode: |-
+              =DisplayMode.Edit
+            Size: |-
+              =cFsSm
+            HoverFill: |-
+              =cTealDark
+            PressedFill: |-
+              =cTealDark
+            BorderThickness: |-
+              =0
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Semibold
+      - lblSLista:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Eventos en el teléfono"
+            X: |-
+              =20
+            Y: |-
+              =548
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =34
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cTeal
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - galSEventos:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =584
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =Parent.Height - 584 - 8
+            TemplateSize: |-
+              =96
+            TemplatePadding: |-
+              =4
+            Fill: |-
+              =cBg
+            ShowScrollbar: |-
+              =true
+            Items: |-
+              =SortByColumns('DBAC Events', "sanic_dbac_ev_fechadispositivo", SortOrder.Descending)
+          Children:
+            - recSCard:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: |-
+                    =16
+                  Y: |-
+                    =2
+                  Width: |-
+                    =Parent.TemplateWidth - 32
+                  Height: |-
+                    =Parent.TemplateHeight - 4
+                  Fill: |-
+                    =Color.White
+                  BorderThickness: |-
+                    =0
+            - lblSENombre:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Name
+                  X: |-
+                    =28
+                  Y: |-
+                    =4
+                  Width: |-
+                    =Parent.TemplateWidth - 56
+                  Height: |-
+                    =32
+                  Size: |-
+                    =cFsSm
+                  Color: |-
+                    =cInk
+                  Visible: |-
+                    =true
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle
+            - lblSEEstado:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.Validation = 'Validation (DBAC Events)'.Accepted, "✓ aceptado", If(ThisItem.Validation = 'Validation (DBAC Events)'.Rejected, "✖ rechazado", "▲ sin confirmar"))
+                  X: |-
+                    =28
+                  Y: |-
+                    =36
+                  Width: |-
+                    =Parent.TemplateWidth - 56
+                  Height: |-
+                    =28
+                  Size: |-
+                    =cFsSm
+                  Color: |-
+                    =cMuted
+                  Visible: |-
+                    =true
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Normal
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle
+            - lblSEMotivo:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.'Reject Reason'
+                  X: |-
+                    =28
+                  Y: |-
+                    =62
+                  Width: |-
+                    =Parent.TemplateWidth - 56
+                  Height: |-
+                    =28
+                  Size: |-
+                    =cFsSm
+                  Color: |-
+                    =cBad
+                  Visible: |-
+                    =!IsBlank(ThisItem.'Reject Reason')
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Normal
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle

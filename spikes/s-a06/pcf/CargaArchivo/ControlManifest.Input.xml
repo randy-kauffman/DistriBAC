@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest>
+  <!-- Spike S-A06 DistriBAC (2026-006): lee un archivo en memoria sin guardarlo y prueba dos caminos hacia la Custom API.
+       Camino A: el PCF llama la API por fetch. Camino B: el PCF expone el base64 y Power Fx llama la API. Descartable. -->
+  <control namespace="SanicDbacS6" constructor="CargaArchivo" version="0.0.1" display-name-key="S6 Carga de archivo"
+           description-key="Spike S-A06: carga de archivo en memoria" control-type="standard">
+    <external-service-usage enabled="false"></external-service-usage>
+    <property name="contenido" display-name-key="contenido" description-key="Base64 del archivo leido (camino B)" of-type="Multiple" usage="bound" required="false" />
+    <property name="nombre" display-name-key="nombre" description-key="Nombre del archivo leido" of-type="SingleLine.Text" usage="bound" required="false" />
+    <property name="bytes" display-name-key="bytes" description-key="Bytes del archivo leido" of-type="Whole.None" usage="bound" required="false" />
+    <property name="resultadoA" display-name-key="resultadoA" description-key="JSON con el resultado del camino A" of-type="Multiple" usage="bound" required="false" />
+    <property name="descarga" display-name-key="descarga" description-key="Base64 a descargar: cuando cambia, el PCF genera la descarga" of-type="Multiple" usage="input" required="false" />
+    <property name="descargaNombre" display-name-key="descargaNombre" description-key="Nombre del archivo a descargar" of-type="SingleLine.Text" usage="input" required="false" />
+    <resources>
+      <code path="index.ts" order="1"/>
+    </resources>
+  </control>
+</manifest>

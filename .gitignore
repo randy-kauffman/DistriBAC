@@ -1,0 +1,17 @@
+# dependencias y compilados
+node_modules/
+bin/
+obj/
+out/
+generated/
+__pycache__/
+*.pyc
+# claves y secretos: nunca en el repositorio
+*.snk
+*.pfx
+*.pem
+*.key
+*.env
+*sesion*.json
+# soluciones exportadas: van como assets del GitHub Release, no en git
+*.zip

@@ -1,0 +1,212 @@
+# ************************************************************************************************
+# Generado por app/generar_src.py (DistriBAC PoC). No editar a mano: se pierde en el proximo despliegue.
+# ************************************************************************************************
+Screens:
+  scrCaptura:
+    Properties:
+      Fill: |-
+        =cBg
+    Children:
+      - recCHdr:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =0
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =120
+            Fill: |-
+              =cTeal
+            BorderThickness: |-
+              =0
+      - lblCTitulo:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Capturar " & varSlot & " · " & varMetodo
+            X: |-
+              =150
+            Y: |-
+              =14
+            Width: |-
+              =Parent.Width - 170
+            Height: |-
+              =48
+            Size: |-
+              =cFsTitulo
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblCSync:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gblSyncTexto
+            X: |-
+              =150
+            Y: |-
+              =66
+            Width: |-
+              =Parent.Width - 170
+            Height: |-
+              =40
+            Size: |-
+              =cFsSm
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+            Fill: |-
+              =gblSyncColor
+      - btnCVolver:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="‹ Volver"
+            X: |-
+              =12
+            Y: |-
+              =30
+            Width: |-
+              =126
+            Height: |-
+              =60
+            OnSelect: |-
+              =Navigate(scrEjecutar, ScreenTransition.None)
+            Fill: |-
+              =RGBA(255,255,255,0.18)
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            DisplayMode: |-
+              =DisplayMode.Edit
+            Size: |-
+              =cFs
+            HoverFill: |-
+              =RGBA(255,255,255,0.18)
+            PressedFill: |-
+              =cTealDark
+            BorderThickness: |-
+              =0
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Semibold
+      - lblCAyuda:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(varMetodo = "Camera", "Control Camera: tocá la imagen para sacar la foto (máx. 640x480).",
+                  "Control Add picture: se abre el diálogo del sistema (puede ofrecer galería).")
+            X: |-
+              =20
+            Y: |-
+              =124
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =70
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cMuted
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Top
+      - camCaptura:
+          Control: Camera@2.4.0
+          Properties:
+            X: |-
+              =20
+            Y: |-
+              =200
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =(Parent.Width - 40) * 0.75
+            Visible: |-
+              =varMetodo = "Camera"
+            OnSelect: |-
+              =If(!IsBlank(Self.Photo),
+                  RemoveIf(colFotos, slot = varSlot);
+                  Collect(colFotos, {slot: varSlot, foto: Self.Photo, metodo: "Camera", kb: 0});
+                  Navigate(scrEjecutar, ScreenTransition.None))
+            Camera: |-
+              =0
+      - addCaptura:
+          Control: AddMedia@2.2.1
+          Properties:
+            X: |-
+              =20
+            Y: |-
+              =200
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =90
+            Visible: |-
+              =varMetodo = "AddMedia"
+            Text: |-
+              ="Tomar / elegir foto"
+            UseMobileCamera: |-
+              =false
+            OnChange: |-
+              =If(!IsBlank(Self.Media),
+                  RemoveIf(colFotos, slot = varSlot);
+                  Collect(colFotos, {slot: varSlot, foto: Self.Media, metodo: "AddMedia", kb: 0});
+                  Navigate(scrEjecutar, ScreenTransition.None))
+      - lblCNota:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="La foto queda solo en memoria de la app hasta guardar la acción. No se guarda en la galería desde esta app (si el sistema la guarda es lo que mide la prueba I1)."
+            X: |-
+              =20
+            Y: |-
+              =Parent.Height - 150
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =130
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cMuted
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Top

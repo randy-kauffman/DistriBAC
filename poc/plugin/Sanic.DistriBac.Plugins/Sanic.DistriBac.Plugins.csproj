@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Plugins de la PoC DistriBAC (2026-006). Mismo esquema que Sanic.CobranzaMovil.Plugins:
+    - net462 (sandbox de Dataverse), sin dependencias en tiempo de ejecucion fuera del SDK de Dataverse.
+    - Firma de nombre seguro: Dataverse la exige. La clave NO esta en el repo: se genera con
+      herramientas/generar_snk.py y vive fuera del arbol (ver herramientas/desplegar_plugin.py, que pasa
+      -p:AssemblyOriginatorKeyFile=<ruta>). Sin ese parametro compila SIN firmar (no registrable).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <AssemblyName>Sanic.DistriBac.Plugins</AssemblyName>
+    <RootNamespace>Sanic.DistriBac.Plugins</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.0.0</Version>
+    <Company>Sanic</Company>
+    <Product>DistriBAC PoC</Product>
+    <Description>Validacion en el servidor de eventos creados sin conexion: reasignacion concurrente y requisitos incumplidos.</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(AssemblyOriginatorKeyFile)' != ''">
+    <SignAssembly>true</SignAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.*" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

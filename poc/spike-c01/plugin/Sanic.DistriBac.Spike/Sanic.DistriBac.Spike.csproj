@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Spike C-01 DistriBAC (2026-006): Custom API sanic_dbac_s1_Conciliar (D-07, D-29 de definicion.md).
+    net462 (sandbox de Dataverse), firmado con la misma clave de la PoC (~/.local/share/distribac-poc/distribac.snk,
+    se pasa con -p:AssemblyOriginatorKeyFile=<ruta>; la clave no vive en el repo).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <AssemblyName>Sanic.DistriBac.Spike</AssemblyName>
+    <RootNamespace>Sanic.DistriBac.Spike</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.0.0</Version>
+    <Company>Sanic</Company>
+    <Product>DistriBAC Spike C-01</Product>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(AssemblyOriginatorKeyFile)' != ''">
+    <SignAssembly>true</SignAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.*" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

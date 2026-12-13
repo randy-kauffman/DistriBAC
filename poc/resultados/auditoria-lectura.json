@@ -1,0 +1,14 @@
+{
+ "organizacion": {
+  "@odata.etag": "W/\"20809352\"",
+  "isreadauditenabled": true,
+  "isuseraccessauditenabled": true,
+  "organizationid": "88c7cdef-44ef-f011-aa23-6045bd003e24",
+  "isauditenabled": true
+ },
+ "A": [],
+ "B": [],
+ "conclusion": "Ninguna lectura (fila ni imagen, hecha con el service principal por Web API) genero registro en la tabla Audit de Dataverse en 8 min. En la tabla Audit solo hay Create/Update/Delete de la tabla y Access de inicio de sesion (systemuser). Las lecturas de datos se registran en Microsoft Purview (segun la documentacion), que no se puede consultar con estas credenciales: I7 sigue SIN CONFIRMAR; falta verificarlo en Purview.",
+ "esperar_min": 8,
+ "nota": "Auditoria de lectura habilitada solo en la tabla de eventos de la PoC (IsRetrieveAuditEnabled=true); la organizacion ya la tenia habilitada."
+}

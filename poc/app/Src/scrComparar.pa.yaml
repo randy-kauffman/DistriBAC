@@ -1,0 +1,341 @@
+# ************************************************************************************************
+# Generado por app/generar_src.py (DistriBAC PoC). No editar a mano: se pierde en el proximo despliegue.
+# ************************************************************************************************
+Screens:
+  scrComparar:
+    Properties:
+      Fill: |-
+        =cBg
+      OnVisible: |-
+        =Set(varMCam, Blank()); Set(varMAdd, Blank()); Set(varMCamKB, 0); Set(varMAddKB, 0)
+    Children:
+      - recMHdr:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =0
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =120
+            Fill: |-
+              =cTeal
+            BorderThickness: |-
+              =0
+      - lblMTitulo:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Comparar: Camera vs Add picture"
+            X: |-
+              =150
+            Y: |-
+              =14
+            Width: |-
+              =Parent.Width - 170
+            Height: |-
+              =48
+            Size: |-
+              =cFsTitulo
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblMSync:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gblSyncTexto
+            X: |-
+              =150
+            Y: |-
+              =66
+            Width: |-
+              =Parent.Width - 170
+            Height: |-
+              =40
+            Size: |-
+              =cFsSm
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+            Fill: |-
+              =gblSyncColor
+      - btnMVolver:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="‹ Volver"
+            X: |-
+              =12
+            Y: |-
+              =30
+            Width: |-
+              =126
+            Height: |-
+              =60
+            OnSelect: |-
+              =Navigate(scrLista, ScreenTransition.None)
+            Fill: |-
+              =RGBA(255,255,255,0.18)
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            DisplayMode: |-
+              =DisplayMode.Edit
+            Size: |-
+              =cFs
+            HoverFill: |-
+              =RGBA(255,255,255,0.18)
+            PressedFill: |-
+              =cTealDark
+            BorderThickness: |-
+              =0
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Semibold
+      - lblMInfo:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fotografiá el mismo documento de PRUEBA con los dos controles y compará la nitidez. Nada de esto se guarda ni se sube."
+            X: |-
+              =20
+            Y: |-
+              =124
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =80
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cMuted
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Top
+      - lblMT1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="1) Control Camera (tocá la imagen para sacar la foto)"
+            X: |-
+              =20
+            Y: |-
+              =206
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =34
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cTeal
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - camComparar:
+          Control: Camera@2.4.0
+          Properties:
+            X: |-
+              =20
+            Y: |-
+              =242
+            Width: |-
+              =300
+            Height: |-
+              =225
+            OnSelect: |-
+              =Set(varMCam, Self.Photo); Set(varMCamKB, Round(Len(JSON(Self.Photo, JSONFormat.IncludeBinaryData)) * 0.75 / 1024, 0))
+            Camera: |-
+              =0
+      - imgMCam:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =336
+            Y: |-
+              =242
+            Width: |-
+              =Parent.Width - 356
+            Height: |-
+              =225
+            Image: |-
+              =varMCam
+            ImagePosition: |-
+              =ImagePosition.Fit
+      - lblMCamInfo:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(IsBlank(varMCam), "Sin foto todavía", "Camera: ~" & varMCamKB & " KB (máx. 640x480 px)")
+            X: |-
+              =20
+            Y: |-
+              =470
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =34
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cMuted
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblMT2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="2) Control Add picture (abre el diálogo del sistema)"
+            X: |-
+              =20
+            Y: |-
+              =512
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =34
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cTeal
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - addComparar:
+          Control: AddMedia@2.2.1
+          Properties:
+            X: |-
+              =20
+            Y: |-
+              =548
+            Width: |-
+              =300
+            Height: |-
+              =80
+            Text: |-
+              ="Add picture"
+            UseMobileCamera: |-
+              =false
+            OnChange: |-
+              =Set(varMAdd, Self.Media); Set(varMAddKB, Round(Len(JSON(Self.Media, JSONFormat.IncludeBinaryData)) * 0.75 / 1024, 0))
+      - imgMAdd:
+          Control: Image@2.2.3
+          Properties:
+            X: |-
+              =336
+            Y: |-
+              =548
+            Width: |-
+              =Parent.Width - 356
+            Height: |-
+              =225
+            Image: |-
+              =varMAdd
+            ImagePosition: |-
+              =ImagePosition.Fit
+      - lblMAddInfo:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(IsBlank(varMAdd), "Sin foto todavía", "Add picture: ~" & varMAddKB & " KB (resolución completa del teléfono)")
+            X: |-
+              =20
+            Y: |-
+              =780
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =34
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cMuted
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblMQ:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="¿Se lee el texto pequeño de cada foto? Anotalo en resultados/registro.md."
+            X: |-
+              =20
+            Y: |-
+              =820
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =60
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cInk
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle

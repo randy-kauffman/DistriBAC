@@ -1,0 +1,374 @@
+# ************************************************************************************************
+# Generado por app/generar_src.py (DistriBAC PoC). No editar a mano: se pierde en el proximo despliegue.
+# ************************************************************************************************
+Screens:
+  scrLista:
+    Properties:
+      Fill: |-
+        =cBg
+    Children:
+      - recLHdr:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =0
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =120
+            Fill: |-
+              =cTeal
+            BorderThickness: |-
+              =0
+      - lblLTitulo:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="DistriBAC · Mis asignaciones"
+            X: |-
+              =20
+            Y: |-
+              =14
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =48
+            Size: |-
+              =cFsTitulo
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblLSync:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gblSyncTexto
+            X: |-
+              =20
+            Y: |-
+              =66
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =40
+            Size: |-
+              =cFsSm
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+            Fill: |-
+              =gblSyncColor
+      - lblLResumen:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Abiertas: " & CountRows(Filter('DBAC Assignments', Open = true)) & "  ·  Eventos locales: " & CountRows('DBAC Events')
+            X: |-
+              =20
+            Y: |-
+              =124
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =32
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cMuted
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblLMsg:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =varMsg
+            X: |-
+              =20
+            Y: |-
+              =154
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =32
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cOk
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - txtLBuscar:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            Default: |-
+              =""
+            X: |-
+              =20
+            Y: |-
+              =190
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =56
+            HintText: |-
+              ="Buscar por cliente, últimos 4 o referencia"
+            Size: |-
+              =cFsSm
+            Font: |-
+              =Font.'Segoe UI'
+            BorderColor: |-
+              =cLine
+            BorderThickness: |-
+              =1
+      - galLAsig:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =256
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =Parent.Height - 256 - 96
+            TemplateSize: |-
+              =150
+            TemplatePadding: |-
+              =6
+            Fill: |-
+              =cBg
+            ShowScrollbar: |-
+              =false
+            Items: |-
+              =SortByColumns(
+                  Filter('DBAC Assignments', Open = true
+                      && (IsBlank(txtLBuscar.Text) || txtLBuscar.Text in Customer || txtLBuscar.Text in Last4 || txtLBuscar.Text in Reference)),
+                  "sanic_dbac_as_referencia", SortOrder.Ascending)
+            OnSelect: |-
+              =Set(varAsig, ThisItem); Navigate(scrDetalle, ScreenTransition.None)
+          Children:
+            - recLCard:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: |-
+                    =16
+                  Y: |-
+                    =4
+                  Width: |-
+                    =Parent.TemplateWidth - 32
+                  Height: |-
+                    =Parent.TemplateHeight - 8
+                  Fill: |-
+                    =Color.White
+                  BorderThickness: |-
+                    =0
+                  OnSelect: |-
+                    =Select(Parent)
+            - lblLNombre:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Customer
+                  X: |-
+                    =32
+                  Y: |-
+                    =12
+                  Width: |-
+                    =Parent.TemplateWidth - 64
+                  Height: |-
+                    =40
+                  Size: |-
+                    =cFs
+                  Color: |-
+                    =cInk
+                  Visible: |-
+                    =true
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle
+                  OnSelect: |-
+                    =Select(Parent)
+            - lblLTarjeta:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Tarjeta " & ThisItem.'MAETAR03 Masked' & "  ·  " & ThisItem.Zone
+                  X: |-
+                    =32
+                  Y: |-
+                    =52
+                  Width: |-
+                    =Parent.TemplateWidth - 64
+                  Height: |-
+                    =34
+                  Size: |-
+                    =cFsSm
+                  Color: |-
+                    =cMuted
+                  Visible: |-
+                    =true
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Normal
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle
+                  OnSelect: |-
+                    =Select(Parent)
+            - lblLEstado:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Reference & "  ·  " & ThisItem.'Type Code' & "  ·  " & ThisItem.'Stage Code'
+                  X: |-
+                    =32
+                  Y: |-
+                    =88
+                  Width: |-
+                    =Parent.TemplateWidth - 64
+                  Height: |-
+                    =34
+                  Size: |-
+                    =cFsSm
+                  Color: |-
+                    =cTeal
+                  Visible: |-
+                    =true
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle
+                  OnSelect: |-
+                    =Select(Parent)
+      - recLPie:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =Parent.Height - 96
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =96
+            Fill: |-
+              =Color.White
+            BorderThickness: |-
+              =0
+      - btnLEstado:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="Estado de envíos"
+            X: |-
+              =16
+            Y: |-
+              =Parent.Height - 84
+            Width: |-
+              =(Parent.Width - 48) / 2
+            Height: |-
+              =72
+            OnSelect: |-
+              =Navigate(scrEstado, ScreenTransition.None)
+            Fill: |-
+              =cTeal
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            DisplayMode: |-
+              =DisplayMode.Edit
+            Size: |-
+              =cFs
+            HoverFill: |-
+              =cTeal
+            PressedFill: |-
+              =cTealDark
+            BorderThickness: |-
+              =0
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Semibold
+      - btnLComparar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="Comparar captura"
+            X: |-
+              =16 + (Parent.Width - 48) / 2 + 16
+            Y: |-
+              =Parent.Height - 84
+            Width: |-
+              =(Parent.Width - 48) / 2
+            Height: |-
+              =72
+            OnSelect: |-
+              =Navigate(scrComparar, ScreenTransition.None)
+            Fill: |-
+              =cTealDark
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            DisplayMode: |-
+              =DisplayMode.Edit
+            Size: |-
+              =cFs
+            HoverFill: |-
+              =cTealDark
+            PressedFill: |-
+              =cTealDark
+            BorderThickness: |-
+              =0
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Semibold

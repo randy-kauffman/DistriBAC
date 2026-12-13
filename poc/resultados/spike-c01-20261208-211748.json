@@ -1,0 +1,106 @@
+{
+ "corrida": "211620",
+ "escenarios": {
+  "S1": [
+   {
+    "ok": true,
+    "detalle": "estado ('Validado', None)"
+   },
+   {
+    "ok": true,
+    "detalle": "etapa ENTREG"
+   }
+  ],
+  "S1/A-01": [
+   {
+    "ok": true,
+    "detalle": "huella del servidor = SHA-256 local de 622193 bytes (imagen completa, no miniatura)"
+   },
+   {
+    "ok": true,
+    "detalle": "huella del servidor = SHA-256 local de 622200 bytes (imagen completa, no miniatura)"
+   }
+  ],
+  "S2": [
+   {
+    "ok": true,
+    "detalle": "antes del plazo espera: ('Pendiente', None)"
+   },
+   {
+    "ok": true,
+    "detalle": "plazo vencido: ('Para revision', 'foto faltante')"
+   },
+   {
+    "ok": true,
+    "detalle": "la etapa no se mueve: PEND"
+   },
+   {
+    "ok": true,
+    "detalle": "llega la foto: ('Validado', None), etapa ENTREG"
+   }
+  ],
+  "S3": [
+   {
+    "ok": true,
+    "detalle": "sin foto y sin vencer, ambos esperan: E1 ('Pendiente', None), E2 ('Pendiente', None)"
+   },
+   {
+    "ok": true,
+    "detalle": "vencido: E1 ('Para revision', 'foto faltante'), E2 ('Para revision', 'depende de un evento en revision')"
+   },
+   {
+    "ok": true,
+    "detalle": "llega la foto: E1 ('Validado', None), E2 ('Validado', None), etapa ACTIV"
+   }
+  ],
+  "S4": [
+   {
+    "ok": true,
+    "detalle": "E2 llego primero; por secuencia: E1 ('Validado', None), E2 ('Validado', None), etapa ACTIV"
+   }
+  ],
+  "S5": [
+   {
+    "ok": true,
+    "detalle": "otra corrida no escribe: validados=0 huellas=0"
+   }
+  ],
+  "S6": [
+   {
+    "ok": true,
+    "detalle": "10 entregas x 3 fotos (622194 bytes c/u): 4855 ms en el servidor, 162 ms por evidencia, ~556 evidencias por llamada de 90 s"
+   }
+  ]
+ },
+ "S1_conciliar": {
+  "Asignaciones": 1,
+  "Eventos": 1,
+  "Validados": 1,
+  "Revision": 0,
+  "Esperando": 0,
+  "Huellas": 2,
+  "BytesLeidos": 1244393,
+  "Milisegundos": 878,
+  "Cortado": false,
+  "ms_cliente": 1396
+ },
+ "S6_conciliar": {
+  "Asignaciones": 10,
+  "Eventos": 10,
+  "Validados": 10,
+  "Revision": 0,
+  "Esperando": 0,
+  "Huellas": 30,
+  "BytesLeidos": 18665820,
+  "Milisegundos": 4855,
+  "Cortado": false,
+  "ms_cliente": 5213
+ },
+ "S6_resumen": {
+  "entregas": 10,
+  "bytes_por_foto": 622194,
+  "ms": 4855,
+  "ms_por_evidencia": 162,
+  "evidencias_por_90s": 556
+ }
+}

@@ -1,0 +1,50 @@
+# ************************************************************************************************
+# Generado por app/generar_src.py (DistriBAC PoC). No editar a mano: se pierde en el proximo despliegue.
+# ************************************************************************************************
+App:
+  Properties:
+    Formulas: |-
+        =// Paleta y tamanos (formulas con nombre: se recalculan solas)
+        cTeal = RGBA(15, 107, 107, 1);
+        cTealDark = RGBA(8, 70, 70, 1);
+        cInk = RGBA(16, 24, 40, 1);
+        cMuted = RGBA(102, 112, 133, 1);
+        cLine = RGBA(228, 231, 236, 1);
+        cBg = RGBA(242, 244, 247, 1);
+        cOk = RGBA(5, 150, 105, 1);
+        cWarn = RGBA(180, 83, 9, 1);
+        cBad = RGBA(220, 38, 38, 1);
+        cFs = 20;
+        cFsSm = 16;
+        cFsTitulo = 26;
+        // Estado de sincronizacion del dispositivo (senal Connection.Sync). En navegador no hay sincronizacion: solo con/sin conexion.
+        gblSync = If(IsBlank(Connection.Sync), If(Connection.Connected, "ok", "off"),
+            Switch(Connection.Sync,
+                ConnectionSync.Connected, "ok",
+                ConnectionSync.ConnectedRefresh, "sync",
+                ConnectionSync.ConnectedPendingUpsync, "pend",
+                ConnectionSync.NotConnectedPendingUpsync, "pend",
+                ConnectionSync.ConnectedWithWarning, "warn",
+                ConnectionSync.NotConnectedWithWarning, "warn",
+                ConnectionSync.ConnectedError, "error",
+                ConnectionSync.NotConnectedSyncError, "error",
+                "off"));
+        gblSyncTexto = Switch(gblSync, "ok", "● En línea · todo sincronizado", "sync", "⟳ Sincronizando…", "pend", "▲ Cambios pendientes de subir",
+            "warn", "⚠ Sincronización con aviso", "error", "✖ Error de sincronización", "● Sin conexión (modo avión)");
+        gblSyncColor = Switch(gblSync, "ok", cOk, "sync", cTealDark, "pend", cWarn, "warn", cWarn, "error", cBad, RGBA(71, 84, 103, 1));
+    OnStart: |-
+        =Set(varDispositivo, "");
+        Set(varMsg, "");
+        // colFotos: su esquema lo define el Collect con Self.Photo/Self.Media (tipo imagen; sembrarla con foto: "" la volvia texto y rompia el Patch). Guarda SOLO la referencia en memoria de la foto: jamas SaveData/LoadData de fotos.
+        Clear(colFotos);
+        // Intentos de guardado (solo texto): sirven para detectar lo que el servidor rechazo y el reproductor revirtio.
+        ClearCollect(colIntentos, {cid: "", nombre: "", accion: "", hora: Now(), nfotos: 0});
+        Clear(colIntentos);
+        IfError(LoadData(colIntentos, "dbacIntentos", true), Blank());
+        ClearCollect(colPrefs, {dispositivo: ""});
+        IfError(LoadData(colPrefs, "dbacPrefs", true), Blank());
+        Set(varDispositivo, Coalesce(First(colPrefs).dispositivo, ""));
+        Set(varMetodo, "Camera");
+        Set(varSlot, "foto1")
+    StartScreen: |-
+        =scrLista

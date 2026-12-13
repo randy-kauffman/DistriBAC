@@ -1,0 +1,28 @@
+[
+ {
+  "mb": 0.1,
+  "bytes": 104858,
+  "leido": true,
+  "msLectura": 24,
+  "A": "ok",
+  "aStatus": 200,
+  "aMs": 261,
+  "aBytes": 104858,
+  "descargaA": "respuesta-a.txt",
+  "B": "ok bytes=104,858 ms=1,196",
+  "descargaB": "respuesta-b.txt"
+ },
+ {
+  "mb": 1,
+  "bytes": 1048576,
+  "leido": true,
+  "msLectura": 88,
+  "A": "ok",
+  "aStatus": 200,
+  "aMs": 762,
+  "aBytes": 1048576,
+  "descargaA": "respuesta-a.txt",
+  "B": "ok bytes=1,048,576 ms=641",
+  "descargaB": "sin evento"
+ }
+]

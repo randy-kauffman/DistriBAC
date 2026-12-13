@@ -1,0 +1,520 @@
+# ************************************************************************************************
+# Generado por app/generar_src.py (DistriBAC PoC). No editar a mano: se pierde en el proximo despliegue.
+# ************************************************************************************************
+Screens:
+  scrEjecutar:
+    Properties:
+      Fill: |-
+        =cBg
+      OnVisible: |-
+        =Set(varMsg, "")
+    Children:
+      - recEHdr:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =0
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =120
+            Fill: |-
+              =cTeal
+            BorderThickness: |-
+              =0
+      - lblETitulo:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =varAccion.Name
+            X: |-
+              =150
+            Y: |-
+              =14
+            Width: |-
+              =Parent.Width - 170
+            Height: |-
+              =48
+            Size: |-
+              =cFsTitulo
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Bold
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - lblESync:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gblSyncTexto
+            X: |-
+              =150
+            Y: |-
+              =66
+            Width: |-
+              =Parent.Width - 170
+            Height: |-
+              =40
+            Size: |-
+              =cFsSm
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+            Fill: |-
+              =gblSyncColor
+      - btnEVolver:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="‹ Volver"
+            X: |-
+              =12
+            Y: |-
+              =30
+            Width: |-
+              =126
+            Height: |-
+              =60
+            OnSelect: |-
+              =Navigate(scrDetalle, ScreenTransition.None)
+            Fill: |-
+              =RGBA(255,255,255,0.18)
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            DisplayMode: |-
+              =DisplayMode.Edit
+            Size: |-
+              =cFs
+            HoverFill: |-
+              =RGBA(255,255,255,0.18)
+            PressedFill: |-
+              =cTealDark
+            BorderThickness: |-
+              =0
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Semibold
+      - lblEAsig:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =varAsig.Customer & "  ·  " & varAsig.'MAETAR03 Masked'
+            X: |-
+              =20
+            Y: |-
+              =124
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =36
+            Size: |-
+              =cFsSm
+            Color: |-
+              =cMuted
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Middle
+      - galEReq:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =160
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =Parent.Height - 160 - 330
+            TemplateSize: |-
+              =200
+            TemplatePadding: |-
+              =6
+            Fill: |-
+              =cBg
+            ShowScrollbar: |-
+              =true
+            Items: |-
+              =SortByColumns(Filter('DBAC Requirements', 'Action Code' = varAccion.Code), "sanic_dbac_rq_orden", SortOrder.Ascending)
+          Children:
+            - recECard:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: |-
+                    =16
+                  Y: |-
+                    =4
+                  Width: |-
+                    =Parent.TemplateWidth - 32
+                  Height: |-
+                    =Parent.TemplateHeight - 8
+                  Fill: |-
+                    =Color.White
+                  BorderThickness: |-
+                    =0
+            - lblEReq:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Label & If(ThisItem.Required, "  (obligatorio)", "  (opcional)")
+                  X: |-
+                    =32
+                  Y: |-
+                    =8
+                  Width: |-
+                    =Parent.TemplateWidth - 64
+                  Height: |-
+                    =36
+                  Size: |-
+                    =cFs
+                  Color: |-
+                    =cInk
+                  Visible: |-
+                    =true
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Bold
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle
+            - lblEAyuda:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Help
+                  X: |-
+                    =32
+                  Y: |-
+                    =42
+                  Width: |-
+                    =Parent.TemplateWidth - 64
+                  Height: |-
+                    =30
+                  Size: |-
+                    =cFsSm
+                  Color: |-
+                    =cMuted
+                  Visible: |-
+                    =true
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Normal
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle
+            - imgEFoto:
+                Control: Image@2.2.3
+                Properties:
+                  X: |-
+                    =32
+                  Y: |-
+                    =78
+                  Width: |-
+                    =150
+                  Height: |-
+                    =112
+                  Visible: |-
+                    =StartsWith(ThisItem.Slot, "foto")
+                  Image: |-
+                    =LookUp(colFotos, slot = ThisItem.Slot).foto
+                  ImagePosition: |-
+                    =ImagePosition.Fit
+            - btnECam:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Camera"
+                  X: |-
+                    =196
+                  Y: |-
+                    =78
+                  Width: |-
+                    =Parent.TemplateWidth - 228
+                  Height: |-
+                    =52
+                  OnSelect: |-
+                    =Set(varSlot, ThisItem.Slot); Set(varMetodo, "Camera"); Navigate(scrCaptura, ScreenTransition.None)
+                  Fill: |-
+                    =cTeal
+                  Color: |-
+                    =Color.White
+                  Visible: |-
+                    =StartsWith(ThisItem.Slot, "foto")
+                  DisplayMode: |-
+                    =DisplayMode.Edit
+                  Size: |-
+                    =cFsSm
+                  HoverFill: |-
+                    =cTeal
+                  PressedFill: |-
+                    =cTealDark
+                  BorderThickness: |-
+                    =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Semibold
+            - btnEAdd:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Add picture"
+                  X: |-
+                    =196
+                  Y: |-
+                    =136
+                  Width: |-
+                    =Parent.TemplateWidth - 228
+                  Height: |-
+                    =52
+                  OnSelect: |-
+                    =Set(varSlot, ThisItem.Slot); Set(varMetodo, "AddMedia"); Navigate(scrCaptura, ScreenTransition.None)
+                  Fill: |-
+                    =cTealDark
+                  Color: |-
+                    =Color.White
+                  Visible: |-
+                    =StartsWith(ThisItem.Slot, "foto")
+                  DisplayMode: |-
+                    =DisplayMode.Edit
+                  Size: |-
+                    =cFsSm
+                  HoverFill: |-
+                    =cTealDark
+                  PressedFill: |-
+                    =cTealDark
+                  BorderThickness: |-
+                    =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Semibold
+            - lblEGps:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(IsBlank(Location.Latitude), "Sin señal GPS todavía (se toma sola al guardar)", "GPS listo: " & Text(Location.Latitude, "0.00000", "en-US") & ", " & Text(Location.Longitude, "0.00000", "en-US"))
+                  X: |-
+                    =32
+                  Y: |-
+                    =78
+                  Width: |-
+                    =Parent.TemplateWidth - 64
+                  Height: |-
+                    =60
+                  Size: |-
+                    =cFsSm
+                  Color: |-
+                    =If(IsBlank(Location.Latitude), cWarn, cOk)
+                  Visible: |-
+                    =ThisItem.Slot = "gps"
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Normal
+                  VerticalAlign: |-
+                    =VerticalAlign.Top
+            - lblEComentario:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Escribilo abajo, en el campo Comentario."
+                  X: |-
+                    =32
+                  Y: |-
+                    =78
+                  Width: |-
+                    =Parent.TemplateWidth - 64
+                  Height: |-
+                    =40
+                  Size: |-
+                    =cFsSm
+                  Color: |-
+                    =cMuted
+                  Visible: |-
+                    =ThisItem.Slot = "comentario"
+                  Align: |-
+                    =Align.Left
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: |-
+                    =FontWeight.Normal
+                  VerticalAlign: |-
+                    =VerticalAlign.Middle
+      - recEPie:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =0
+            Y: |-
+              =Parent.Height - 330
+            Width: |-
+              =Parent.Width
+            Height: |-
+              =330
+            Fill: |-
+              =Color.White
+            BorderThickness: |-
+              =0
+      - txtEComentario:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            Default: |-
+              =""
+            X: |-
+              =20
+            Y: |-
+              =Parent.Height - 318
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =90
+            Mode: |-
+              =TextMode.MultiLine
+            HintText: |-
+              ="Comentario"
+            Size: |-
+              =cFsSm
+            Font: |-
+              =Font.'Segoe UI'
+            BorderColor: |-
+              =cLine
+            BorderThickness: |-
+              =1
+            Visible: |-
+              =CountRows(Filter('DBAC Requirements', 'Action Code' = varAccion.Code && Slot = "comentario")) > 0
+      - lblEMsg:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =varMsg
+            X: |-
+              =20
+            Y: |-
+              =Parent.Height - 222
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =76
+            Size: |-
+              =cFsSm
+            Color: |-
+              =If(StartsWith(varMsg, "✓"), cOk, cBad)
+            Visible: |-
+              =true
+            Align: |-
+              =Align.Left
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Normal
+            VerticalAlign: |-
+              =VerticalAlign.Top
+      - btnEGuardar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="Guardar acción"
+            X: |-
+              =20
+            Y: |-
+              =Parent.Height - 140
+            Width: |-
+              =Parent.Width - 40
+            Height: |-
+              =84
+            OnSelect: |-
+              =// 1) anticipo del cliente (el servidor igual valida: manda el servidor)
+              Set(varFalta, Concat(
+                  Filter(Filter('DBAC Requirements', 'Action Code' = varAccion.Code && Required = true),
+                      (StartsWith(Slot, "foto") && IsBlank(LookUp(colFotos, slot = Slot).foto))
+                      || (Slot = "gps" && IsBlank(Location.Latitude))
+                      || (Slot = "comentario" && IsBlank(Trim(txtEComentario.Text)))),
+                  Label, "; "));
+              If(!IsBlank(varFalta),
+                  Set(varMsg, "Falta: " & varFalta),
+                  With({ cid: Text(GUID()), ahora: Now() },
+                      // 2) Patch del evento con las fotos (se escribe en la base local del teléfono; el reproductor lo sube al sincronizar)
+                      IfError(
+                          Patch('DBAC Events', Defaults('DBAC Events'), {
+                              Name: varAsig.Reference & " · " & varAccion.Code & " · " & Text(ahora, "hhmmss"),
+                              'Client Id': cid,
+                              Assignment: varAsig,
+                              Action: varAccion,
+                              'Action Code': varAccion.Code,
+                              Latitude: Location.Latitude,
+                              Longitude: Location.Longitude,
+                              Comment: txtEComentario.Text,
+                              'Device Time': ahora,
+                              Device: varDispositivo,
+                              'Photos Declared': CountRows(colFotos),
+                              'Capture Methods': Concat(colFotos, slot & "=" & metodo, ";"),
+                              Photo1: With({f: LookUp(colFotos, slot = "foto1").foto}, If(IsBlank(f), Blank(), {Full: f, Value: f})),
+                              Photo2: With({f: LookUp(colFotos, slot = "foto2").foto}, If(IsBlank(f), Blank(), {Full: f, Value: f})),
+                              Photo3: With({f: LookUp(colFotos, slot = "foto3").foto}, If(IsBlank(f), Blank(), {Full: f, Value: f})),
+                              Validation: 'Validation (DBAC Events)'.Pending
+                          });
+                          Collect(colIntentos, {cid: cid, nombre: varAsig.Reference & " · " & varAccion.Code & " · " & Text(ahora, "hhmmss"), accion: varAccion.Code, hora: ahora, nfotos: CountRows(colFotos)});
+                          IfError(SaveData(colIntentos, "dbacIntentos"), Blank());
+                          Clear(colFotos);
+                          Reset(txtEComentario);
+                          Set(varMsg, "✓ Guardado en el teléfono. Se sube cuando haya conexión.");
+                          Navigate(scrLista, ScreenTransition.None),
+                          Set(varMsg, "No se pudo guardar: " & FirstError.Message)
+                      )
+                  )
+              )
+            Fill: |-
+              =cTeal
+            Color: |-
+              =Color.White
+            Visible: |-
+              =true
+            DisplayMode: |-
+              =DisplayMode.Edit
+            Size: |-
+              =cFs
+            HoverFill: |-
+              =cTeal
+            PressedFill: |-
+              =cTealDark
+            BorderThickness: |-
+              =0
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: |-
+              =FontWeight.Semibold

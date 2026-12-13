@@ -1,0 +1,81 @@
+{
+ "ventana_minutos": 240,
+ "eventos": 7,
+ "por_estado": {
+  "Aceptado": 5,
+  "Pendiente": 2
+ },
+ "por_oficial": {
+  "# User 6": {
+   "Aceptado": 5,
+   "Pendiente": 2
+  }
+ },
+ "tiempos": {
+  "dispositivo_a_creacion_servidor": {
+   "n": 7,
+   "min_s": 0.0,
+   "mediana_s": 1.0,
+   "p90_s": 71.0,
+   "max_s": 105.0
+  },
+  "dispositivo_a_validacion_final": {
+   "n": 7,
+   "min_s": 0.0,
+   "mediana_s": 1.0,
+   "p90_s": 71.0,
+   "max_s": 106.0
+  }
+ },
+ "fotos": [
+  {
+   "evento": "DBAC-C67E-0001 · ENTREGAR · 151701",
+   "columna": "foto1",
+   "bytes": 321299,
+   "ancho": 1382,
+   "alto": 1843
+  },
+  {
+   "evento": "DBAC-C67E-0001 · ENTREGAR · 151701",
+   "columna": "foto2",
+   "bytes": 315843,
+   "ancho": 1382,
+   "alto": 1843
+  },
+  {
+   "evento": "DBAC-C67E-0001 · ENTREGAR · 151701",
+   "columna": "foto3",
+   "bytes": 164148,
+   "ancho": 1280,
+   "alto": 2772
+  },
+  {
+   "evento": "DBAC-C67E-0002 · ENTREGAR · 153534",
+   "columna": "foto1",
+   "bytes": 533956,
+   "ancho": 480,
+   "alto": 640
+  },
+  {
+   "evento": "DBAC-C67E-0002 · ENTREGAR · 153534",
+   "columna": "foto2",
+   "bytes": 597361,
+   "ancho": 480,
+   "alto": 640
+  }
+ ],
+ "pendientes": [
+  {
+   "evento": "DBAC-C67E-0001 · ENTREGAR · 151701",
+   "minutos_esperando": 19.9,
+   "declaradas": 3
+  },
+  {
+   "evento": "DBAC-C67E-0002 · ENTREGAR · 153534",
+   "minutos_esperando": 2.6,
+   "declaradas": 3
+  }
+ ],
+ "sync_errors": [],
+ "duplicados_por_client_id": []
+}

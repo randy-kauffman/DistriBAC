@@ -1,0 +1,117 @@
+# 05. Perfil sin conexión y app de campo (Corte A)
+
+Proyecto: 2026-006-distribac · Etapa 3 · Estado: **aprobado por el dueño de la solución el 2026-12-09**
+
+Cubre RF-16 a RF-19, RNF-01 a RNF-04, RNF-08 y RNF-12 (D-04, D-05, D-08, D-10). La parte 2 de la app (Incidencia de sincronización, rechazos en español y devoluciones del oficial: RF-15, RF-19 y RF-20) es del Corte B y se agrega a este documento en la segunda vuelta.
+
+## 1. Perfil `MOB - DBAC - Oficial`
+
+Todas las reglas son **por propietario o "todas las filas"**, sin "filas relacionadas" (DD-05): el spike lo midió en 1 de 15 relaciones. Los filtros son los del spike, que el servidor validó al publicar.
+
+| Tabla | Criterio | Filtro | Por qué |
+|---|---|---|---|
+| Asignacion | Filtro | `ownerid eq-userid` y `sanic_abierta = 1` | Solo las abiertas del oficial (RNF-03) |
+| Cliente | Filtro | `ownerid eq-userid` | Lo mueve `Reasignar` junto con la asignación (E-12) |
+| Telefono | Filtro | `ownerid eq-userid` y `sanic_valido = 1` | Solo teléfonos válidos (RF-16). Uno que `Conciliar` invalida desaparece en la sincronización siguiente |
+| Direccion | Filtro | `ownerid eq-userid` y `sanic_valido = 1` | Igual que Teléfono |
+| Historial | Filtro | `ownerid eq-userid` y `createdon` en los últimos 14 días | Lo propio y reciente: para el estado efectivo (§3) y para que el oficial vea lo que hizo |
+| Evidencia | Filtro | `createdon < 2000-01-01` | **Solo subida**: el filtro no devuelve filas, las fotos no bajan (RNF-03) |
+| Accion disponible | Todas las filas | — | La configuración vigente completa (D-02) |
+| Usuario por rol | Filtro | `sanic_usuarioid eq-userid` y `sanic_activo = 1` | Los roles funcionales del oficial, para filtrar sus acciones (§3, V-14, aprobado el 2026-12-09) |
+
+- **Incidencia** entra al perfil en el Corte B.
+- **Intervalo de sincronización:** el mínimo que permita el perfil. La sincronización solo corre con la app en primer plano y la pantalla desbloqueada (RNF-04), así que la app lo muestra (§4.5).
+- **Sin tablas de configuración normalizada en el perfil** (D-02).
+
+## 2. Decisiones de la app
+
+| ID | Decisión | Motivo |
+|---|---|---|
+| DA-01 | **Standalone en Power Apps Mobile, solo Android** (BP-PP-098, RNF-01). Datos solo desde las tablas del perfil. Ningún conector más que Dataverse | Lo que la PoC probó sin conexión |
+| DA-02 | **Fotos solo con el control Camera**, a 640 × 480 (I1b). Ni Add picture, ni Attachments, ni galería, ni `SaveData` de fotos. La foto vive en una colección en memoria hasta el `Patch` de la Evidencia (RNF-08, D-05) | Lo que Auditoría aceptó como "0 fotos en el celular" |
+| DA-03 | **Formulario dinámico desde el JSON de "Acción disponible"** (`03` §3), con `ParseJSON`. Una galería de requisitos muestra el control que corresponde a cada `tipodato`. Cada foto requerida abre una pantalla de cámara con la etiqueta del requisito y un marco de encuadre (I1b: frente y reverso con guía) | Un tipo nuevo no exige publicar otra versión de la app (RNF-13) |
+| DA-04 | **Secuencia local = segundos desde 2026-01-01 UTC** según el reloj del dispositivo. Es monótona por dispositivo y entra en un entero hasta 2094 | Contar los eventos locales falla cuando los viejos ya no están en el perfil (14 días): la secuencia se repetiría |
+| DA-05 | **El GPS no bloquea el guardado.** Si `Location` no da posición en 15 segundos, el registro se guarda sin coordenadas y con `"gps": "sin_senal"` en el JSON del Historial. El reporte lo cuenta | Bloquear dejaría sin registrar una entrega ya hecha. GPS sin conexión no se probó (S-GPS) |
+| DA-06 | **El id de cada Historial lo genera la app** con `GUID()` antes del `Patch` (idempotencia del reintento, `02` §2.22). Las Evidencias se crean después, con el lookup a ese Historial | Así un reintento no duplica |
+| DA-07 | **Los textos de la app están en español**, sin traducción a 1033: la app la usan solo oficiales de Nicaragua | Las etiquetas de la plataforma sí van en los dos idiomas (`01` §0) |
+| DA-08 | **El código de la app vive en el repositorio** como fuente `.pa.yaml`, con el mismo enfoque de la PoC (`poc/app/generar_src.py`) | Versionable y revisable |
+
+## 3. Estado efectivo (D-08)
+
+Una fórmula nombrada única, `nfEtapaEfectiva`, calcula para cada asignación abierta la etapa en la que el oficial la ve:
+
+1. Toma los Historial propios de esa asignación con estado **Pendiente**: los creados sin conexión y los ya sincronizados que `Conciliar` todavía no aplicó.
+2. Si no hay ninguno, la etapa efectiva es la del servidor: `sanic_etapacodigo` de la Asignación.
+3. Si hay, es el `sanic_destinocodigo` de la fila de "Acción disponible" que corresponde a la acción del **último** de esos eventos, por secuencia.
+
+Los eventos Validados ya están reflejados en la Asignación, porque `Conciliar` mueve la etapa y marca el evento en la misma operación. Los que están Para revisión o en Cruce no mueven nada, y por eso no cuentan.
+
+Las acciones disponibles de una asignación salen de "Acción disponible" filtrada por tipo, etapa efectiva y los roles funcionales del oficial. Los roles salen de "Usuario por rol", que está en el perfil filtrada por el propio usuario (aprobado el 2026-12-09). El oficial tiene `R` sobre esa tabla (`04`). La tabla tiene un lookup a Rol funcional, que no está en el perfil: el código del rol se lee con una columna de texto (V-14).
+
+Si el destino es una etapa final, la asignación sale de la lista de abiertas en ese momento, sin esperar la sincronización.
+
+## 4. Pantallas
+
+### 4.1 Mis asignaciones
+
+- Lista de asignaciones abiertas del oficial: número, cliente, tipo y etapa efectiva.
+- Búsqueda por número, CIF o nombre.
+- Arriba, el indicador de sincronización (§4.5).
+
+### 4.2 Detalle de la asignación
+
+- Cliente.
+- Teléfonos válidos: un toque llama con `Launch("tel:…")` (RF-16).
+- Direcciones válidas: un toque abre el mapa con `Launch("geo:0,0?q=…")`.
+- Etapa efectiva, últimas acciones propias y botones de las acciones disponibles (§3).
+
+### 4.3 Ejecutar acción
+
+Lo que muestra:
+
+- El canal de la acción define qué se elige: Telefónica pide el teléfono marcado, Presencial la dirección visitada.
+- Los requisitos del JSON, en orden, con las condiciones evaluadas en vivo.
+- El comentario.
+
+Lo que se valida en el dispositivo antes de guardar (RNF-02):
+
+- Campos obligatorios aplicables.
+- Largo, rango y patrón (`IsMatch`).
+- Mínimo de fotos por requisito.
+
+Si falta algo, el mensaje dice qué falta y **no se guarda** (RF-17).
+
+Al guardar, en este orden:
+
+1. GPS (DA-05).
+2. `Patch` del Historial con el id generado (DA-06): tipo Acción, código de acción, etapa de origen = la efectiva, secuencia, evidencias declaradas, fecha del dispositivo en UTC, coordenadas, teléfono o dirección, comentario, JSON de los campos no sensibles y versión de configuración.
+3. `Patch` de una Evidencia por foto (con la imagen) y una por dato sensible (con el valor).
+4. Se vacía la colección de fotos.
+
+### 4.4 Cámara
+
+- Control Camera a pantalla completa, con el nombre del requisito y un marco de encuadre.
+- Botones: tomar, repetir y aceptar. Al aceptar, la foto se agrega a la colección en memoria, con su requisito.
+- Muestra cuántas fotos lleva contra el mínimo del requisito.
+
+### 4.5 Pendientes de sincronización
+
+- Cuántos registros faltan subir y la hora de la última sincronización correcta (RF-19, RNF-04).
+- Aviso fijo: "Mantené la app abierta y la pantalla encendida para sincronizar".
+- **Cómo cuenta la app lo que falta subir es la verificación V-13.** Si la plataforma no lo expone, la app cuenta los Historial propios creados desde el último inicio de sincronización correcto y que todavía no tienen `sanic_fechasincronizacion`.
+
+## 5. Mockup
+
+Antes de construir la app se publica un mockup HTML funcional de las pantallas de §4 (BP-PP-102), para que lo apruebe el dueño de la solución.
+
+## 6. Verificaciones abiertas
+
+| # | Qué | Dónde |
+|---|---|---|
+| V-01 | Un lookup hacia una tabla fuera del perfil no rompe la sincronización (`02`) | S-I2b |
+| V-02 | El autonumérico de Evidencia sin conexión (`02`) | S-I2b |
+| V-10 | Privilegio de uso sin conexión (`04`) | S-I2b |
+| V-13 | Cómo saber cuántos registros faltan sincronizar | S-I2b |
+| V-14 | "Usuario por rol" en el perfil filtrada por `sanic_usuarioid eq-userid`: el filtro funciona sobre un lookup a `systemuser` y la app lee el código del rol | S-I2b |
+| V-15 | Tiempo de la primera sincronización con unas 40 asignaciones abiertas y la configuración de Entrega de tarjeta | S-I2b |
+| V-16 | GPS sin conexión: tiempo hasta la primera posición | S-GPS |
