@@ -1,6 +1,6 @@
 # 09. ALM y despliegue (Corte A)
 
-Proyecto: 2026-006-distribac · Etapa 3 · Estado: **borrador v2, pendiente de aprobación** (la v1 con pipelines de Power Platform fue rechazada el 2026-12-13)
+Proyecto: 2026-006-distribac · Etapa 3 · Estado: **v2 aprobada por el dueño de la solución el 2026-12-13** (la v1 con pipelines de Power Platform fue rechazada ese día), salvo la fila del secreto del HMAC de §2, pendiente de confirmar (D-27). Excepción a la definición: E-15
 
 Fuentes: definición §6 "Entornos y despliegue" y D-22; E-07; `01` (nombres); `03` DC-07 (parámetros); `08` §1 (build y versión). Dirección del dueño de la solución (2026-12-13): **cada versión se entrega como un GitHub Release con la solución administrada y la no administrada; toda configuración que vive en tablas la aplica un script que usa la sesión de quien instala, sin app registration.** La instalación en BAC la hace la cuenta de servicio y la conduce el dueño de la solución.
 
