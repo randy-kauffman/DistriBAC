@@ -101,7 +101,7 @@ Reglas obligatorias para todo el código de `Plugins/`, cada una con su prueba:
 | §1 `ProcesarArchivo` | `Api.ProcesarArchivoApi` | `ProcesarArchivoLogica` | `ValidadorDeArchivo`, `LectorCsv`, `Tarjeta`, `LlaveDeDuplicados` |
 | §2 `ProcesarFilas` | `Api.ProcesarFilasApi` | `ProcesarFilasLogica` | `ValidadorDeFila` → `PlanDeFila` |
 | §3 `PublicarConfiguracion` | `Api.PublicarConfiguracionApi` | `PublicarConfiguracionLogica` | `Requisitos`, `ValidadorDePublicacion`, `GeneradorDeAccionDisponible` |
-| §4 `ObtenerEvidencia` | `Api.ObtenerEvidenciaApi` | `ObtenerEvidenciaLogica` | Las cuatro condiciones, en orden, en la lógica (son lecturas, no decisiones de dominio) |
+| §4 `ObtenerEvidencia` | `Api.ObtenerEvidenciaApi` | `ObtenerEvidenciaLogica` | Las cuatro condiciones, en orden, en la lógica (son lecturas, no decisiones de dominio). Entrada por historial e índice (`03` §4, `07` C-1) |
 | §5 `Conciliar` | `Api.ConciliarApi` | `ConciliarLogica` | `Huella`, `OrdenDeEventos`, `PlanDeGrupo`, `Efectos`, `Presupuesto`; lotes colgados con `ProcesarFilasLogica` |
 | §6.1 | `Pasos.ValidarHistorial` | (en el paso) | `EvaluadorDeEvento` |
 | §6.2 | `Pasos.Proteger*` (6) | (en el paso) | `ReglasDeProteccion` |

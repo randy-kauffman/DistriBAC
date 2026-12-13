@@ -20,7 +20,7 @@ Diccionario en `02` (aprobado). Excepciones a la definición en `00`: este docum
 
 `sanic_dbac_capi_procesararchivo` · `CAPI - DBAC - Procesar archivo`. La llama el PCF de la página "Carga de archivo" (RF-09, RF-10, RF-12, RNF-06, D-14, D-15).
 
-**Gate:** `prvCreatesanic_dbac_tbl_lote` (Supervisor, Administrador y Sistema). **Elevación:** solo para leer el Secreto vigente.
+**Gate:** `prvCreatesanic_dbac_tbl_lote` (Supervisor y Sistema; el Administrador salió con E-11). **Elevación:** solo para leer el Secreto vigente.
 
 | Parámetro | Dir. | Tipo | Req | Nota |
 |---|---|---|---|---|
@@ -153,13 +153,15 @@ Todo corre en la misma transacción: si falla, queda la versión anterior.
 
 ## 4. `ObtenerEvidencia`
 
-`sanic_dbac_capi_obtenerevidencia` · `CAPI - DBAC - Obtener evidencia`. La llama la página "Revisión de asignación", una vez por evidencia (RF-22, RNF-07, D-12).
+`sanic_dbac_capi_obtenerevidencia` · `CAPI - DBAC - Obtener evidencia`. La llama la página "Revisión de asignación", una vez por evidencia, recorriendo los índices de un historial (RF-22, RNF-07, D-12). Cambio aprobado el 2026-12-13 (`07` C-1): recibe historial e índice, no el id de la evidencia, porque nadie salvo el oficial lee Evidencia (`04`).
 
 **Gate:** `prvCreatesanic_dbac_tbl_accesoevidencia` (Supervisor, Back office y Administrador). **Elevación:** para leer la evidencia y crear el registro de acceso.
 
 | Parámetro | Dir. | Tipo | Req | Nota |
 |---|---|---|---|---|
-| `evidenciaid` | IP | Guid | S | |
+| `historialid` | IP | Guid | S | |
+| `indice` | IP | Integer | S | Desde 0. Orden: código de requisito y fecha de creación |
+| `total` | OP | Integer | | Evidencias del historial |
 | `tipo` | OP | Integer | | `ch_tipoevidencia` |
 | `requisitocodigo` | OP | String | | |
 | `imagen` | OP | String | | Base64 de la imagen **completa** (A-01), vacío si es dato |
@@ -169,7 +171,7 @@ Todo corre en la misma transacción: si falla, queda la versión anterior.
 **Orden:**
 
 1. Captura `invocador = context.InitiatingUserId` **antes** de elevar.
-2. Eleva y lee la evidencia, su historial y la asignación. Si no existe → `EVI-001`.
+2. Eleva y lee el historial, su asignación y sus evidencias en el orden de `indice`. Si el historial no existe, o `indice` está fuera de 0 a `total - 1` → `EVI-001`. La autorización (paso 3) va **antes** de devolver `total`: sin acceso no se revela cuántas hay.
 3. Autoriza con la primera condición que se cumpla, en este orden. Si ninguna se cumple → `SEG-002`, sin registro de acceso:
    1. El propietario del historial es el invocador.
    2. El invocador tiene `prvCreatesanic_dbac_tbl_anulacion` (solo Supervisor). Con un solo supervisor y alcance Organización, eso alcanza (E-14).
@@ -228,8 +230,8 @@ Un rechazo duro revierte la sincronización: es el caso de la Incidencia (D-30).
 **Marcas**, sin rechazar, leyendo con permisos elevados la configuración y Usuario por rol:
 
 - Escribe `fechasincronizacion` y el nombre (`02` §2.22).
-- Si el propietario de la asignación ya no es el autor → Cruce, motivo Cruce por reasignación (D-09).
-- Tipo Acción: el autor no tiene un rol funcional activo que esté en la N:N de la acción → Para revisión, Acción fuera de rol. La acción no existe activa en la etapa **declarada** → Para revisión, Acción no vigente. Faltan campos obligatorios aplicables según sus condiciones → Para revisión, Campo faltante. Evidencias declaradas menos que la suma de mínimos aplicables → Para revisión, Foto faltante.
+- Tipo Acción de una etapa en modo **Campo**, y el propietario de la asignación ya no es el autor → Cruce, motivo Cruce por reasignación (D-09). No aplica a acciones de back office, Tomada, Liberada ni Etapa corregida, cuyo autor nunca es el propietario (`07` C-2, aprobado el 2026-12-13).
+- Tipo Acción: el autor no tiene un rol funcional activo que esté en la N:N de la acción → Para revisión, Acción fuera de rol. La acción no existe activa en la etapa **declarada** → Para revisión, Acción no vigente. Faltan campos obligatorios aplicables según sus condiciones → Para revisión, Campo faltante. Evidencias declaradas menos que la suma de mínimos aplicables → Para revisión, Foto faltante. Acción con `borraevidencia = Sí` sin deep link → Para revisión, Campo faltante, detalle "deep link" (`07` C-3, RNF-16).
 - Asignada y Reasignada nacen **Validado**: no tienen efectos que aplicar.
 - Si no aplica nada de lo anterior → Pendiente. Resuelve `accionid`.
 
@@ -247,6 +249,8 @@ Un rechazo duro revierte la sincronización: es el caso de la Incidencia (D-30).
 | Create de Acceso a evidencia | — | Solo SYSTEM, que es `ObtenerEvidencia` elevada | `PRO-005` |
 
 La cuenta de servicio se identifica por la variable de entorno, comparando contra `InitiatingUserId` (E-06).
+
+**Riesgo declarado y aceptado el 2026-12-13 (`07` O-3):** el **Create** de Asignación no está protegido. Supervisor y back office tienen `C` para que las API corran con sus privilegios (`04`), así que por Web API el supervisor podría crear una asignación con cualquier etapa. Se acepta porque hay un solo supervisor y Asignación está auditada; la app oculta "Nuevo" (`07` AM-07). Cerrarlo exigiría un noveno paso, contra D-25.
 
 ### 6.3 `Reasignar`: Update de Asignación con filtro `ownerid`, PreOperation (20), síncrono
 

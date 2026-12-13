@@ -1,6 +1,6 @@
 # 07. App model-driven (Corte A)
 
-Proyecto: 2026-006-distribac · Etapa 3 · Estado: **borrador, pendiente de aprobación**
+Proyecto: 2026-006-distribac · Etapa 3 · Estado: **aprobado por el dueño de la solución el 2026-12-13**, con C-1, C-2, C-3, O-4 aplicados en `03` y O-3 aceptado como riesgo declarado. Falta el mockup HTML (BP-PP-102)
 
 Fuentes: definición §6 "Componentes" (app única con áreas por rol, 3 páginas, 1 PCF, comandos), §6 Lógica B, C, H, I; D-04, D-18, D-19, D-25, D-31; `01` (nombres); `02` (tablas y columnas); `03` (contratos); `04` (privilegios); S-A06 (`spikes/s-a06/README.md`). Verificado en Microsoft Learn el 2026-12-13: un comando con Power Fx abre una página con `Navigate(<página>)` o `Navigate(<registro>, { Page: <página> })`, y la página lee el registro con `Param("id")`; el `recordId` que recibe una página **tiene que ser un GUID**, así que **una página no puede recibir una selección múltiple**; las acciones de Dataverse "no están del todo soportadas en comandos Power Fx cuando llevan parámetros"; una app model-driven oculta del mapa del sitio las tablas que el usuario no puede leer.
 
@@ -221,7 +221,7 @@ El id lo pone la plataforma: en línea no hay reintento de sincronización que p
 
 ## 9. Cambios y observaciones sobre documentos aprobados
 
-Salieron al diseñar las páginas. **Ninguno se aplica sin tu aprobación.**
+Salieron al diseñar las páginas. **Aprobados el 2026-12-13 con la recomendación de cada fila; aplicados en `03` §1, §4, §6.1 y §6.2.**
 
 | # | Documento | Problema | Propuesta |
 |---|---|---|---|
