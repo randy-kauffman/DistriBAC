@@ -14,7 +14,7 @@ Diccionario en `02` (aprobado). Excepciones a la definición en `00`: este docum
 | DC-04 | **Elevación (§6 Seguridad).** Solo eleva lo que este documento marca como elevado, y siempre **después** de verificar al invocador. El invocador se captura antes de elevar y se escribe explícito donde haga falta (E-06): bajo SYSTEM, `UserId` e `InitiatingUserId` valen SYSTEM |
 | DC-05 | **Lo que sobra.** Un parámetro de entrada que no está en el contrato no existe para la API. Un JSON de entrada con una clave desconocida se rechaza con `DBAC-GEN-002` |
 | DC-06 | **Presupuesto de tiempo.** Toda API que recorre filas corta a los **90 segundos** de reloj y devuelve lo que falta (BP-PP-053). La operación completa tiene 2 minutos |
-| DC-07 | **Parámetros por variable de entorno.** Las APIs leen umbrales de las variables de entorno de `06`, nunca de una constante: tamaño de lote (50), máximo de filas (2.000), máximo de bytes del archivo (5 MB), plazo de evidencias (120 min), retención de Fila de carga (30 días), cuenta de servicio, condición 4 activa |
+| DC-07 | **Parámetros por variable de entorno.** Las APIs leen umbrales de las variables de entorno de `09` §3, nunca de una constante: tamaño de lote (50), máximo de filas (2.000), máximo de bytes del archivo (5 MB, medido en S-A06), plazo de evidencias (120 min), retención de Fila de carga (30 días), cuenta de servicio, condición 4 activa. La cuenta de servicio llega como Object ID de Entra y se resuelve a `systemuserid` en cada ejecución: si no corresponde a exactamente un usuario activo, `DBAC-CFG-001`; si una variable falta, no tiene valor o el valor no es válido, `DBAC-CFG-002` |
 
 ## 1. `ProcesarArchivo`
 
@@ -273,6 +273,8 @@ La cuenta de servicio se identifica por la variable de entorno, comparando contr
 | GEN-002 | Parametro invalido o desconocido |
 | SEG-001 | El lote no le pertenece |
 | SEG-002 | No tiene permiso para ver esta evidencia |
+| CFG-001 | La cuenta de servicio configurada no corresponde a un unico usuario activo. Avise a TI |
+| CFG-002 | Falta o es invalida una variable de entorno de DistriBAC. Avise a TI |
 | CAR-001 | El archivo supera el tamano permitido o esta danado |
 | CAR-002 | El archivo no esta en UTF-8 |
 | CAR-003 | El archivo no tiene encabezado o no tiene filas |
@@ -318,5 +320,5 @@ Sin tildes, como todo texto que viaja en un código de error y se compara.
 | # | Qué | Dónde |
 |---|---|---|
 | V-07 | Un `ExecutePrivilegeName` sobre un privilegio de tabla custom funciona como gate | Al construir la primera API |
-| V-08 | Tamaño máximo de `contenido` aceptado por la Custom API desde el PCF | S-A06 |
+| V-08 | ✅ Cerrada por S-A06 (2026-12-13): la API aceptó hasta 80 MB y los dos caminos desde la página (fetch desde el PCF y Power Fx `Environment.<api>`) hasta 30 MB con bytes exactos. `sanic_dbac_ev_maximobytes` queda en 5 MB (un CSV de 2.000 filas pesa unos 300 KB). Camino elegido: Power Fx, el soportado (`spikes/s-a06/README.md`) | — |
 | V-12 | ✅ Cerrada por S-ASG (2026-12-09): el Update anidado entra al mismo paso y se reconoce por la cadena de `ParentContext`; la cascada parental corre en la misma transacción y un fallo revierte todo | — |
