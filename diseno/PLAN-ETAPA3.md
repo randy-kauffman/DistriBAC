@@ -2,7 +2,7 @@
 
 Proyecto: 2026-006-distribac · Creado: 2026-12-08 · Definición aprobada: `/home/gmaker/conocimiento/proyectos/2026-006-distribac/definicion.md` (2026-12-08).
 
-Regla: **no se construye ningún componente hasta que su parte del diseño esté escrita y aprobada.** El orden sigue los cortes de la definición (§6 Lógica J): primero todo el diseño del **Corte A**, después el del Corte B.
+Regla (reforzada por el dueño de la solución el 2026-12-13): **no se crea ningún componente hasta que el diseño de TODA la solución, Corte A y Corte B, esté escrito y aprobado**, incluidos los playbooks y su revisión (D). Los spikes sí se hacen antes, en Dev del estudio, como descartables que se borran con la PoC (E-07). El diseño se escribe en el orden de los cortes (§6 Lógica J): primero el Corte A, después el B.
 
 ## 1. Lo que ya está cerrado
 
@@ -35,18 +35,23 @@ Regla: **no se construye ningún componente hasta que su parte del diseño esté
 | B6 | `06-inventario-componentes.md` | Un renglón por componente construible, con su orden y su playbook | B2 a B5 |
 | B7 | `07-app-model-driven.md` | Sitemap por rol, vistas, formularios, páginas "Carga de archivo" y "Revisión de asignación", PCF, comandos, mockup HTML | B2, B3, spike A-06 |
 | B8 | `08-codigo-plugins.md` | Estructura del paquete .NET, clases, steps, biblioteca de dominio, pruebas (TDD estricto, doble propio) | B3 |
-| B9 | `09-alm-despliegue.md` | Build, `pac`, variables de entorno, referencias de conexión, migración al entorno de BAC | B6 |
+| B9 | `09-alm-despliegue.md` | ✅ Aprobado el 2026-12-13 (v2, E-15, E-16): GitHub Release, instalador web resource, variables de entorno, referencias de conexión | — |
 | B10 | `10-plan-pruebas.md` | Sets de aceptación por requisito del Corte A | B3 a B8 |
 
 ### C. Spikes que quedan del Corte A
 
 | # | Spike | Bloquea |
 |---|---|---|
-| S-A06 | PCF de carga: leer sin guardar, página personalizada, descarga, invocación de la Custom API, límite de tamaño | B7 |
+| S-A06 | ✅ **Hecho el 2026-12-13** (`spikes/s-a06/README.md`): camino Power Fx, máximo 5 MB, V-08 cerrada | — |
+| S-V24 | El recurso web abierto por URL directa escribe con la sesión, incluido el valor de una variable de entorno de una administrada (`09` V-24) | Instalador |
 | S-A02 | ~~Rol por equipo con profundidad de unidad de negocio~~ **Cancelado por E-14** (2026-12-09): sin unidades de negocio ni equipos propios | — |
 | S-I2b | Primera sincronización del perfil real en el teléfono | B5 |
 | S-GPS | GPS sin conexión | B5 |
 | S-ASG | ✅ **Hecho el 2026-12-09** (`spikes/s-asg/README.md`): el cambio de propietario por Web API dispara solo Update; `Reasignar` va sobre Update de `ownerid`. Residual: confirmar el diálogo Asignar de la model-driven en la aceptación | — |
+
+### E. Diseño del Corte B
+
+Se escribe al cerrar B. Sus documentos y spikes se listan al empezarlo, a partir de la definición §6 Lógica J. Ningún componente se crea antes de que esté aprobado.
 
 ### D. Preparación de la construcción
 
