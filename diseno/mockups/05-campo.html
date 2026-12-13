@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Canvas - DBAC - Campo (05)</title>
+<style>
+  :root { --azul:#0f6cbd; --borde:#d1d1d1; --texto:#242424; --suave:#616161; --ok:#107c10; --mal:#c50f1f; --aviso:#8a3707; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px "Segoe UI", system-ui, sans-serif; color:var(--texto); background:#e8e8e8; display:flex; gap:24px; padding:20px; flex-wrap:wrap; justify-content:center; }
+  .panel { width:300px; background:#fff; border-radius:8px; padding:14px 16px; font-size:13px; align-self:flex-start; }
+  .panel h2 { font-size:15px; margin:0 0 8px; }
+  .panel label { display:flex; gap:8px; align-items:center; margin:6px 0; }
+  .panel p { color:var(--suave); margin:6px 0; }
+  .tel { width:380px; height:780px; background:#fff; border:10px solid #1b1a19; border-radius:32px; overflow:hidden; display:flex; flex-direction:column; position:relative; }
+  .estado { background:#1b1a19; color:#fff; font-size:11px; padding:2px 14px; display:flex; justify-content:space-between; }
+  .sync { padding:8px 14px; font-size:12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--borde); }
+  .sync.pend { background:#fff4ce; color:var(--aviso); }
+  .sync.ok { background:#dff6dd; color:var(--ok); }
+  .cab { padding:12px 14px 6px; display:flex; align-items:center; gap:10px; }
+  .cab h1 { font-size:19px; margin:0; flex:1; }
+  .cuerpo { flex:1; overflow:auto; padding:0 14px 14px; }
+  .item { border:1px solid var(--borde); border-radius:8px; padding:10px 12px; margin:8px 0; cursor:pointer; }
+  .item small { color:var(--suave); display:block; }
+  .chip { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#ebf3fc; color:var(--azul); }
+  .chip.gris { background:#eee; color:var(--suave); }
+  button { font:inherit; padding:10px 14px; border:1px solid var(--borde); background:#fff; border-radius:8px; cursor:pointer; min-height:44px; }
+  button.prim { background:var(--azul); color:#fff; border-color:var(--azul); width:100%; }
+  button.lnk { border:0; background:none; color:var(--azul); padding:6px 0; min-height:0; }
+  input[type=text], textarea, select { font:inherit; font-size:16px; padding:8px; border:1px solid var(--borde); border-radius:6px; width:100%; }
+  textarea { height:70px; }
+  .lbl { font-size:12px; color:var(--suave); margin:12px 0 4px; display:block; }
+  .req { border-top:1px solid #eee; padding-top:6px; }
+  .falta { color:var(--mal); font-size:13px; margin-top:8px; }
+  .fotos { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .fotos span { width:54px; height:40px; border-radius:4px; background:linear-gradient(135deg,#8fb3d9,#3c6e9f); }
+  .camara { position:absolute; inset:0; background:#111; color:#fff; display:flex; flex-direction:column; }
+  .visor { flex:1; margin:14px; border-radius:8px; background:linear-gradient(160deg,#3a3a3a,#1e1e1e); position:relative; display:flex; align-items:center; justify-content:center; }
+  .marco { width:78%; aspect-ratio:1.58; border:3px dashed #ffd400; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#ffd400; font-size:13px; text-align:center; }
+  .camara .bar { display:flex; gap:8px; padding:0 14px 18px; }
+  .camara .bar button { flex:1; }
+  .aviso { background:#fff4ce; color:var(--aviso); font-size:12px; padding:8px 14px; border-top:1px solid var(--borde); }
+  .nota { font-size:11px; color:var(--suave); }
+</style>
+</head>
+<body>
+<div class="tel">
+  <div class="estado"><span>Power Apps Mobile · Android</span><span id="red">Sin conexion</span></div>
+  <div id="sync" class="sync"></div>
+  <div id="pant" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  <div class="aviso">Mantené la app abierta y la pantalla encendida para sincronizar.</div>
+</div>
+<div class="panel">
+  <h2>Mockup de la app de campo (05)</h2>
+  <p>Datos inventados. Simula lo que el teléfono no puede mostrar en un navegador.</p>
+  <label><input type="checkbox" id="conexion"> Hay conexión</label>
+  <label><input type="checkbox" id="gps" checked> El GPS da posición</label>
+  <button id="sincronizar" style="width:100%">Sincronizar ahora</button>
+  <p>Sin conexión todo se guarda en el teléfono y suma a "pendientes". Al sincronizar, los pendientes suben y el contador vuelve a 0. La etapa del servidor la mueve Conciliar unos minutos después; mientras tanto, la app muestra la <b>etapa efectiva</b> (05 §3).</p>
+  <p>Corte B, lugar previsto: incidencias de sincronización, rechazos explicados en español y devoluciones que el oficial tiene en su poder.</p>
+</div>
+<script>
+{
+// ---------- datos inventados ----------
+const etapas = { POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", EN_DEVOLUCION:"En devolucion" };
+const asign = [
+  { n:"ASG-00000103", cli:"Cliente 0103", cif:"001019900103", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR",
+    tels:["8888-0103","2250-0103"], dirs:["Barrio Ejemplo, casa 3, Managua"] },
+  { n:"ASG-00000107", cli:"Cliente 0107", cif:"001019900107", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR",
+    tels:["8888-0107"], dirs:["Residencial Muestra, casa 7, Managua", "Oficina Ejemplo, piso 2"] },
+  { n:"ASG-00000110", cli:"Cliente 0110", cif:"001019900110", tipo:"Entrega de tarjeta", etapa:"ENTREGADA",
+    tels:["8888-0110"], dirs:["Colonia Prueba, casa 10"] },
+];
+// "Acción disponible" para el rol OFICIAL (05 §3): destino y requisitos del JSON
+const acciones = {
+  POR_ENTREGAR: [
+    { c:"ENTREGAR", e:"Entregar", canal:"Presencial", destino:"ENTREGADA", req:[
+      { c:"FOTO_FRENTE", t:"foto", e:"Frente de la cedula", min:1 },
+      { c:"FOTO_REVERSO", t:"foto", e:"Reverso de la cedula", min:1 },
+      { c:"RECEPTOR_TITULAR", t:"sino", e:"¿La recibe el titular?", ob:true },
+      { c:"NOMBRE_RECEPTOR", t:"texto", e:"Nombre de quien recibe", ob:true, sensible:true, cond:["RECEPTOR_TITULAR","NO"] },
+      { c:"NUMERO_ID", t:"texto", e:"Numero de identificacion", ob:true, sensible:true, patron:"^[0-9A-Z-]{1,20}$", cond:["RECEPTOR_TITULAR","NO"] },
+      { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:false } ] },
+    { c:"NO_LOCALIZADO", e:"No localizado", canal:"Presencial", destino:"POR_ENTREGAR", req:[
+      { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:true } ] },
+    { c:"SIN_RESPUESTA", e:"Llamada sin respuesta", canal:"Telefonica", destino:"POR_ENTREGAR", req:[
+      { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:false } ] },
+    { c:"DEVOLVER", e:"Devolver al banco", canal:"Presencial", destino:"EN_DEVOLUCION", req:[
+      { c:"MOTIVO", t:"catalogo", e:"Motivo", ob:true, valores:["Cliente rechaza","Direccion inexistente","Fallecido"] },
+      { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:true } ] },
+  ],
+};
+const eventos = [];          // Historial propios (los pendientes guardan la acción para la etapa efectiva)
+let pendientes = 0, ultimaSync = "07:02", conexion = false;
+let pantalla = "lista", actual = null, accion = null, valores = {}, fotos = {}, canalSel = "", buscar = "";
+const $ = s => document.querySelector(s);
+
+function etapaEfectiva(a) {   // 05 §3, nfEtapaEfectiva
+  const pend = eventos.filter(e => e.asig === a.n && e.estado === "Pendiente");
+  return pend.length ? pend[pend.length - 1].destino : a.etapa;
+}
+function pintarSync() {
+  const s = $("#sync");
+  s.className = "sync " + (pendientes ? "pend" : "ok");
+  s.innerHTML = pendientes
+    ? `<span>${pendientes} registro(s) sin subir</span><span>Ultima: ${ultimaSync}</span>`
+    : `<span>Todo sincronizado</span><span>Ultima: ${ultimaSync}</span>`;
+  $("#red").textContent = conexion ? "Con conexion" : "Sin conexion";
+}
+
+function lista() {
+  const q = buscar.toLowerCase();
+  const filas = asign.filter(a => !a.cerrada && (a.n + a.cli + a.cif).toLowerCase().includes(q));
+  return `<div class="cab"><h1>Mis asignaciones</h1></div>
+    <div class="cuerpo"><input type="text" id="q" placeholder="Buscar por numero, CIF o nombre" value="${buscar}">
+    ${filas.map(a => `<div class="item" data-n="${a.n}"><b>${a.n}</b> · ${a.cli}<small>${a.tipo}</small>
+      <span class="chip ${acciones[etapaEfectiva(a)] ? '' : 'gris'}">${etapas[etapaEfectiva(a)]}</span></div>`).join("") || '<p class="nota">Sin asignaciones abiertas.</p>'}</div>`;
+}
+function detalle() {
+  const a = actual, et = etapaEfectiva(a), acc = acciones[et] || [];
+  const propios = eventos.filter(e => e.asig === a.n).slice(-3).reverse();
+  return `<div class="cab"><button class="lnk" id="atras">← Atras</button><h1>${a.n}</h1></div>
+    <div class="cuerpo">
+      <b>${a.cli}</b><small class="nota"> · CIF ${a.cif}</small>
+      <span class="lbl">Etapa</span><span class="chip">${etapas[et]}</span>
+      <span class="lbl">Telefonos (tocar para llamar)</span>${a.tels.map(t=>`<div><button class="lnk" data-tel="${t}">📞 ${t}</button></div>`).join("")}
+      <span class="lbl">Direcciones (tocar para abrir el mapa)</span>${a.dirs.map(d=>`<div><button class="lnk" data-dir="${d}">📍 ${d}</button></div>`).join("")}
+      <span class="lbl">Ultimas acciones propias</span>${propios.map(e=>`<div class="nota">${e.hora} · ${e.e} · ${e.estado}</div>`).join("") || '<div class="nota">Ninguna</div>'}
+      <span class="lbl">Acciones</span>
+      ${acc.length ? acc.map((x,i)=>`<button style="width:100%;margin:4px 0" data-acc="${i}">${x.e}</button>`).join("") : '<p class="nota">Sin acciones para usted en esta etapa.</p>'}
+      <div id="launch" class="nota"></div>
+    </div>`;
+}
+function aplica(r) { return !r.cond || valores[r.cond[0]] === r.cond[1]; }
+function formulario() {
+  const x = accion, a = actual;
+  const canal = x.canal === "Presencial"
+    ? `<span class="lbl">Direccion visitada</span><select id="canal"><option value="">Elegir…</option>${a.dirs.map(d=>`<option ${canalSel===d?'selected':''}>${d}</option>`).join("")}</select>`
+    : `<span class="lbl">Telefono marcado</span><select id="canal"><option value="">Elegir…</option>${a.tels.map(t=>`<option ${canalSel===t?'selected':''}>${t}</option>`).join("")}</select>`;
+  const reqs = x.req.filter(aplica).map(r => {
+    const v = valores[r.c] || "";
+    let ctl = "";
+    if (r.t === "foto") ctl = `<div class="fotos">${(fotos[r.c]||[]).map(()=>'<span></span>').join("")}</div>
+      <button style="margin-top:6px" data-foto="${r.c}">📷 Tomar foto (${(fotos[r.c]||[]).length} de minimo ${r.min})</button>`;
+    else if (r.t === "sino") ctl = `<select data-v="${r.c}"><option value="">Elegir…</option><option ${v==='SI'?'selected':''} value="SI">Si</option><option ${v==='NO'?'selected':''} value="NO">No</option></select>`;
+    else if (r.t === "catalogo") ctl = `<select data-v="${r.c}"><option value="">Elegir…</option>${r.valores.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join("")}</select>`;
+    else if (r.t === "comentario") ctl = `<textarea data-v="${r.c}">${v}</textarea>`;
+    else ctl = `<input type="text" data-v="${r.c}" value="${v}">`;
+    return `<div class="req"><span class="lbl">${r.e}${r.ob || r.min ? " *" : ""}${r.sensible ? " · dato sensible" : ""}</span>${ctl}</div>`;
+  }).join("");
+  return `<div class="cab"><button class="lnk" id="atras">← Atras</button><h1>${x.e}</h1></div>
+    <div class="cuerpo"><div class="nota">${a.n} · canal ${x.canal}</div>${canal}${reqs}
+      <div id="faltan" class="falta"></div>
+      <button class="prim" id="guardar" style="margin-top:12px">Guardar</button></div>`;
+}
+function camara(c) {
+  const r = accion.req.find(r => r.c === c);
+  const div = document.createElement("div"); div.className = "camara";
+  let tomada = false;
+  const dibujar = () => {
+    div.innerHTML = `<div style="padding:12px 14px"><b>${r.e}</b><div class="nota" style="color:#ccc">${(fotos[c]||[]).length} de minimo ${r.min} · 640 × 480 · no se guarda en la galeria</div></div>
+      <div class="visor"><div class="marco">${tomada ? "Foto tomada" : "Encuadrá el documento<br>dentro del marco"}</div></div>
+      <div class="bar">${tomada ? '<button id="rep">Repetir</button><button class="prim" id="ace">Aceptar</button>' : '<button id="can">Cancelar</button><button class="prim" id="tom">Tomar</button>'}</div>`;
+    const b = id => div.querySelector(id);
+    if (b("#tom")) b("#tom").onclick = () => { tomada = true; dibujar(); };
+    if (b("#rep")) b("#rep").onclick = () => { tomada = false; dibujar(); };
+    if (b("#can")) b("#can").onclick = () => div.remove();
+    if (b("#ace")) b("#ace").onclick = () => { (fotos[c] = fotos[c] || []).push(1); div.remove(); pintar(); };
+  };
+  dibujar(); $(".tel").appendChild(div);
+}
+function validar() {
+  const f = [];
+  if (!canalSel) f.push(accion.canal === "Presencial" ? "la direccion visitada" : "el telefono marcado");
+  for (const r of accion.req.filter(aplica)) {
+    const v = (valores[r.c] || "").trim();
+    if (r.t === "foto" && (fotos[r.c]||[]).length < r.min) f.push(`${r.e}: faltan ${r.min - (fotos[r.c]||[]).length} foto(s)`);
+    else if (r.t !== "foto" && r.ob && !v) f.push(r.e);
+    else if (v && r.patron && !new RegExp(r.patron).test(v)) f.push(`${r.e}: formato invalido`);
+  }
+  return f;
+}
+function guardar() {
+  const f = validar();
+  if (f.length) { $("#faltan").innerHTML = "No se guardó. Falta: " + f.join(", ") + "."; return; }
+  const gps = $("#gps").checked;
+  const nFotos = Object.values(fotos).reduce((s,l)=>s+l.length,0);
+  const nSens = accion.req.filter(r => r.sensible && aplica(r)).length;
+  eventos.push({ asig:actual.n, e:accion.e, destino:accion.destino, estado:"Pendiente", hora:new Date().toTimeString().slice(0,5) });
+  pendientes += 1 + nFotos + nSens;   // Historial + una Evidencia por foto y por dato sensible
+  const msg = `Guardado en el telefono. ${gps ? "Con GPS." : "Sin señal de GPS: se guarda igual (DA-05)."} ${1 + nFotos + nSens} registro(s) para subir.`;
+  if (accion.destino === "ENTREGADA") {/* sigue abierta: pasa a back office */}
+  valores = {}; fotos = {}; canalSel = ""; accion = null; pantalla = "detalle";
+  pintar(); $("#launch").innerHTML = `<span style="color:var(--ok)">${msg}</span>`;
+}
+function sincronizar() {
+  if (!conexion) { alert("Sin conexion: la sincronizacion espera a que vuelva la red."); return; }
+  pendientes = 0; ultimaSync = new Date().toTimeString().slice(0,5);
+  pintar();
+}
+
+function pintar() {
+  pintarSync();
+  const p = $("#pant");
+  p.innerHTML = pantalla === "lista" ? lista() : pantalla === "detalle" ? detalle() : formulario();
+  if ($("#q")) $("#q").oninput = e => { buscar = e.target.value; pintar(); const q = $("#q"); q.focus(); q.setSelectionRange(buscar.length, buscar.length); };
+  p.querySelectorAll("[data-n]").forEach(d => d.onclick = () => { actual = asign.find(a => a.n === d.dataset.n); pantalla = "detalle"; pintar(); });
+  if ($("#atras")) $("#atras").onclick = () => { pantalla = pantalla === "accion" ? "detalle" : "lista"; pintar(); };
+  p.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => { accion = (acciones[etapaEfectiva(actual)])[+b.dataset.acc]; valores = {}; fotos = {}; canalSel = ""; pantalla = "accion"; pintar(); });
+  p.querySelectorAll("[data-tel]").forEach(b => b.onclick = () => $("#launch").textContent = `Launch("tel:${b.dataset.tel}") — abre el marcador del teléfono`);
+  p.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => $("#launch").textContent = `Launch("geo:0,0?q=…") — abre la app de mapas`);
+  p.querySelectorAll("[data-v]").forEach(c => c.onchange = c.oninput = e => { valores[c.dataset.v] = e.target.value; if (c.tagName === "SELECT") pintar(); });
+  p.querySelectorAll("[data-foto]").forEach(b => b.onclick = () => camara(b.dataset.foto));
+  if ($("#canal")) $("#canal").onchange = e => canalSel = e.target.value;
+  if ($("#guardar")) $("#guardar").onclick = guardar;
+}
+$("#conexion").onchange = e => { conexion = e.target.checked; pintarSync(); };
+$("#sincronizar").onclick = sincronizar;
+pintar();
+}
+</script>
+</body>
+</html>

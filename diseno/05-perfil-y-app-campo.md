@@ -102,7 +102,7 @@ Al guardar, en este orden:
 
 ## 5. Mockup
 
-Antes de construir la app se publica un mockup HTML funcional de las pantallas de §4 (BP-PP-102), para que lo apruebe el dueño de la solución.
+Antes de construir la app se publica un mockup HTML funcional de las pantallas de §4 (BP-PP-102), para que lo apruebe el dueño de la solución. Hecho el 2026-12-13: `mockups/05-campo.html`, pendiente de revisión. Simula sin conexión, GPS sin señal y la sincronización desde un panel lateral.
 
 ## 6. Verificaciones abiertas
 
