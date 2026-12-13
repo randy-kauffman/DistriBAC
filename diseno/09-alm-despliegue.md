@@ -1,95 +1,107 @@
 # 09. ALM y despliegue (Corte A)
 
-Proyecto: 2026-006-distribac · Etapa 3 · Estado: **borrador, pendiente de aprobación**
+Proyecto: 2026-006-distribac · Etapa 3 · Estado: **borrador v2, pendiente de aprobación** (la v1 con pipelines de Power Platform fue rechazada el 2026-12-13)
 
-Fuentes: definición §6 "Entornos y despliegue" y D-22; E-07 (construir en el Dev del estudio y llevar a BAC); `01` (nombres); `03` DC-07 (parámetros); `08` §1 (build y versión). Verificado en Microsoft Learn el 2026-12-12: las pipelines de Power Platform **no despliegan a otro tenant**, despliegan desde una solución **no administrada** de un entorno de desarrollo, y el dueño de lo desplegado es **la identidad que despliega**. Las pipelines importan siempre como **Upgrade** sin sobrescribir personalizaciones, y un Upgrade **borra** en el destino lo que ya no está en la solución. El perfil sin conexión es componente de solución y **dependencia** de la app canvas sin conexión.
+Fuentes: definición §6 "Entornos y despliegue" y D-22; E-07; `01` (nombres); `03` DC-07 (parámetros); `08` §1 (build y versión). Dirección del dueño de la solución (2026-12-13): **cada versión se entrega como un GitHub Release con la solución administrada y la no administrada; toda configuración que vive en tablas la aplica un script que usa la sesión de quien instala, sin app registration.** La instalación en BAC la hace la cuenta de servicio y la conduce el dueño de la solución.
+
+Verificado en Microsoft Learn el 2026-12-13: al importar desde make.powerapps.com la acción por defecto es **Upgrade**, que **borra** en el destino lo que se sacó de la solución; el asistente pide las referencias de conexión y las variables de entorno **sin valor**; una administrada llega **publicada**. El JavaScript de un recurso web HTML llama a la Web API **con la sesión del usuario**, sin código de autenticación; una página fuera de Dataverse necesitaría MSAL y, por lo tanto, un app registration.
 
 ## 0. Decisiones
 
 | ID | Decisión | Por qué | Alternativa descartada |
 |---|---|---|---|
-| AL-01 | **Tres tramos.** (1) **Construcción** en el Dev del estudio (`org36e60d9d`), con los playbooks y las herramientas. (2) **Paso al tenant de BAC**: exportar la solución **no administrada** y importarla en el Dev de BAC, por script. (3) **Promoción** desde el Dev de BAC a Test y Prod con las **pipelines de Power Platform**, aprobación delegada (despliega el desarrollador, aprueba Yader López) | Es lo que dice la definición (D-22) más lo que exige la plataforma: las pipelines no cruzan de tenant, así que el tramo 2 no puede ser una pipeline. Y las pipelines solo despliegan desde una solución no administrada en un entorno de desarrollo, por eso el Dev de BAC recibe la no administrada | Desarrollar directo en el Dev de BAC: nuestras herramientas necesitan un service principal en ese tenant, que hoy no tenemos (I9). GitHub Actions o Azure DevOps entre tenants: suma una plataforma que BAC no confirmó |
-| AL-02 | **Una sola fuente de cambios: el Dev del estudio.** Nadie personaliza a mano en el Dev de BAC. Cada versión llega ahí por la importación del tramo 2 | Dos entornos no administrados editables divergen en silencio, y la siguiente importación pisa o deja vivo lo que el otro cambió | Corregir en el Dev de BAC y copiar de vuelta |
-| AL-03 | **Lo que se saca, se saca por script.** Importar una no administrada **no borra** en el destino lo que se quitó de la solución. Cada versión lleva en `despliegue/quitar-<versión>.json` lo que se eliminó del Dev del estudio, y el script del tramo 2 lo borra en el Dev de BAC antes de importar. La promoción administrada a Test y Prod sí lo elimina, porque las pipelines hacen *upgrade* | Lo que se saca casi siempre es algo que no debe seguir corriendo, como un paso de plugin | Revisar a mano el Dev de BAC en cada versión |
-| AL-04 | **Build local desde el repositorio**, con scripts en `despliegue/` (Python y bash, con pruebas, como `herramientas/`). Nada depende de una plataforma de CI. Si BAC ofrece una (I9), sus archivos solo llaman a estos scripts | La definición lo prevé si BAC no tiene pipeline de build (BP-PP-130). Lo que se prueba acá es lo que correría allá | Esperar a que BAC defina su CI |
-| AL-05 | **El código entra a la solución actualizando el contenido del paquete de plugins** (`sanic_dbac_pkg_plugins`) por Web API, con la herramienta `paquete_plugins.py` reusada, que relee ensamblado y versión después de subir. El PCF entra con `pac pcf push --solution-unique-name sanic_dbac_sol_distribac --environment <url>` | `paquete_plugins.py` ya verifica lo que `pac plugin push` no verifica: que el binario cambió de verdad (A-40). Para el PCF no hay alternativa medida a `pac pcf push` | `pac plugin push` sin verificación posterior |
-| AL-06 | **Versión de la solución** `1.<corte>.<versión>.<build>`: `1.1.x.x` el Corte A y `1.2.x.x` el Corte B. Se fija en el Dev del estudio antes de exportar. El ensamblado sigue su propia regla (`08` §1: sube el tercer número en cada despliegue) | Las pipelines exigen una versión nueva para cada despliegue y despliegan siempre el mismo artefacto en orden: un número dice qué hay en cada entorno | Versión por fecha |
-| AL-07 | **Configuración por entorno en archivos de *deployment settings*** con el formato de `pac solution create-settings`: `despliegue/configuracion/<entorno>.json` (`estudio`, `bac-dev`, `bac-test`, `bac-prod`) con los valores de las variables de entorno y las conexiones. **Sin secretos.** Las pipelines piden los mismos valores al desplegar, y el archivo es la fuente de lo que se escribe ahí | Un solo lugar versionado por entorno. El mismo formato sirve para la importación del tramo 2 | Cargar los valores a mano en cada entorno, de memoria |
-| AL-08 | **Volver atrás es avanzar.** Una administrada no baja de versión. Si una entrega falla, se arma otra con versión mayor desde el código anterior. Antes de cada despliegue a Prod hay un respaldo manual (BP-PP-131), que el aprobador confirma | Es lo que permite la plataforma. El respaldo cubre los datos, que la solución no trae | Restaurar el respaldo, que pierde los datos cargados después |
-| AL-09 | **Los flujos son de la cuenta de servicio.** Las pipelines dejan como dueño a la identidad que despliega. Se propone a BAC el **despliegue delegado con la cuenta de servicio como identidad delegada**, para que los flujos nazcan suyos. Si BAC no lo acepta, el script posterior reasigna flujos y referencias de conexión a la cuenta de servicio (V-21) | F1 llama a `Conciliar`, que reconoce a la cuenta de servicio (E-06). Un F1 a nombre del desarrollador falla, o peor, corre con otra identidad | Dejar los flujos a nombre de quien despliega |
+| AL-01 | **Dos tramos.** (1) **Construcción** en el Dev del estudio (`org36e60d9d`), con los playbooks y las herramientas. (2) **Entrega**: un GitHub Release en `randy-kauffman/DistriBAC` (público), que el dueño de la solución copia al GitHub corporativo de BAC e instala en cada entorno de BAC | Una sola forma de llevar una versión, sin depender de que BAC tenga host de pipelines ni service principal (I9) | Pipelines de Power Platform desde un Dev de BAC (v1): exigían importar la no administrada en BAC, una lista de borrados por versión y un host de pipelines |
+| AL-02 | **Contenido de cada release** (tag `v<versión de la solución>`): `DistriBAC_<versión>_managed.zip`, `DistriBAC_<versión>_unmanaged.zip`, `configuracion-plantilla.json` y `NOTAS.md` (qué cambia, pasos manuales nuevos, comprobaciones). Los `.zip` **no** van en git (están en `.gitignore`), solo como assets del release. La fuente desempaquetada (`pac solution unpack`) sí va en git, en `solucion/` | Lo que se instala tiene que ser exactamente lo que se probó: el zip exportado, no un rearmado | Commitear los zips: binarios en el historial sin ganar nada |
+| AL-03 | **Todos los entornos de BAC reciben la administrada**, importada desde make.powerapps.com con *Upgrade*. La no administrada es la fuente editable que queda en el repositorio de BAC, no se importa en ningún entorno de BAC | *Upgrade* sobre una administrada borra lo que se sacó: desaparece la lista de borrados de la v1. Y nadie puede personalizar a mano encima de una administrada, así que la única fuente de cambios es el Dev del estudio | No administrada en un Dev de BAC: vuelve la lista de borrados y la divergencia entre dos entornos editables |
+| AL-04 | **Build y release desde el estudio**, con scripts en `despliegue/` (Python y bash, con pruebas, como `herramientas/`). El release se publica con `gh release create`. Nada depende de una plataforma de CI | BP-PP-130. Es lo mismo que la v1, sin el tramo hacia BAC | GitHub Actions: necesita credenciales de Dataverse guardadas en GitHub, que es justo lo que no queremos |
+| AL-05 | **El código entra a la solución** igual que en la v1: el paquete de plugins con `paquete_plugins.py` (relee ensamblado y versión, A-40) y el PCF con `pac pcf push --solution-unique-name sanic_dbac_sol_distribac --environment <url>` | Sin cambios | — |
+| AL-06 | **Versión** `1.<corte>.<versión>.<build>` (`1.1.x.x` Corte A, `1.2.x.x` Corte B), fijada antes de exportar; el tag del release es esa versión. El ensamblado sigue `08` §1 | Un número dice qué hay en cada entorno y qué release lo trajo | Versión por fecha |
+| AL-07 | **La configuración en tablas la aplica un recurso web dentro de la solución**: `sanic_dbac_wr_instalador.html`. Quien instala lo abre ya logueado (`<url del entorno>/WebResources/sanic_dbac_wr_instalador.html`) y elige su archivo de configuración. Llama a la Web API con `fetch` relativo, con la sesión de esa persona. Detalle en §2 | Cumple "sin app registration" y viaja versionado con la solución: la versión del instalador es siempre la de lo instalado. Lo que no puede hacer la sesión de quien instala, lo informa como denegado, no lo saltea | Script de Node o Python en la máquina de quien instala: necesita un token, o sea MSAL y app registration, o instalar herramientas dentro de BAC. Fragmento para pegar en la consola: no se versiona ni se prueba |
+| AL-08 | **Los valores de cada entorno de BAC no van al repositorio público.** El release trae `configuracion-plantilla.json` con los valores de negocio comunes y los campos propios de BAC vacíos; el dueño de la solución lo completa dentro de BAC. El estudio usa `despliegue/configuracion/estudio.json` | Object IDs, equipos y canales de Teams y usuarios de BAC son información interna; el repositorio es público | Un JSON por entorno de BAC en el release (v1, AL-07) |
+| AL-09 | **Volver atrás es avanzar.** Una administrada no baja de versión: si una entrega falla, se arma otra con versión mayor desde el código anterior. Respaldo manual del entorno antes de instalar en Prod (BP-PP-131) | Lo que permite la plataforma; el respaldo cubre los datos | Restaurar el respaldo, que pierde lo cargado después |
+| AL-10 | **Los flujos son de la cuenta de servicio porque instala la cuenta de servicio.** El instalador comprueba el dueño de F1 y F2 y, si no es la cuenta de servicio, lo informa como falla | F1 llama a `Conciliar`, que reconoce a la cuenta de servicio (E-06) | Reasignar por script (v1, V-21): innecesario si instala la cuenta correcta |
 
-## 1. Repositorio (`despliegue/`)
+## 1. Repositorio
 
 ```
-despliegue/
-├── compilar.sh            limpia obj/ y bin/ a mano, dotnet test, dotnet build de Sanic.Dbac.Paquete
-│                          (build, no pack: el pack estándar falla con NU5128) y npm run build del PCF
-├── actualizar_codigo.py   sube el paquete de plugins (paquete_plugins.py) y el PCF (pac pcf push) al Dev
-│                          del estudio, y relee versión y fecha de modificación
-├── exportar.py            fija la versión (AL-06) y exporta la solución no administrada y la administrada
-├── desempaquetar.sh       pac solution unpack de la no administrada en solution/, sin binarios
-├── pasar_a_bac.py         tramo 2: aplica quitar-<versión>.json en el Dev de BAC, importa la no administrada
-│                          con la configuración de bac-dev y espera la operación asíncrona
-├── posdespliegue.py       verificaciones de §3, en cualquier entorno
-├── quitar-<versión>.json  componentes eliminados en esa versión (AL-03)
-└── configuracion/         estudio.json, bac-dev.json, bac-test.json, bac-prod.json (AL-07)
+DistriBAC/
+├── diseno/ poc/ spikes/       lo que ya existe
+├── solucion/                  pac solution unpack de la no administrada, sin binarios
+└── despliegue/
+    ├── compilar.sh            limpia obj/ y bin/ a mano, dotnet test, dotnet build del paquete,
+    │                          npm run build del PCF
+    ├── actualizar_codigo.py   sube paquete de plugins y PCF al Dev del estudio y relee versión y fecha
+    ├── exportar.py            fija la versión (AL-06), exporta no administrada y administrada,
+    │                          desempaqueta en solucion/
+    ├── publicar_release.sh    comprueba que el árbol está commiteado, crea tag y release con gh
+    │                          y sube los assets de AL-02
+    ├── instalador/            fuente de sanic_dbac_wr_instalador.html con sus pruebas
+    └── configuracion/         estudio.json y configuracion-plantilla.json (AL-08)
 ```
 
-`compilar.sh` y `exportar.py` no tocan ningún entorno de BAC. `pasar_a_bac.py` y `posdespliegue.py` reciben el entorno por parámetro y **se niegan a seguir** si la URL del archivo de configuración no coincide con la del entorno conectado.
+Ningún script del estudio toca un entorno de BAC. La única herramienta que corre en BAC es el instalador, y corre adentro de Dataverse.
 
-## 2. Variables de entorno y referencias de conexión
+## 2. El instalador (`sanic_dbac_wr_instalador.html`)
 
-| Nombre lógico | Tipo | Estudio | BAC (propuesta) | Lo usa |
+Dos modos: **Verificar** (solo lee; el default) y **Aplicar** (escribe lo que falta o difiere, muestra la lista antes y pide confirmación). Es idempotente: aplicar dos veces el mismo archivo no cambia nada la segunda. Se niega a seguir si la URL del entorno del archivo no coincide con la del entorno donde está abierto, o si la versión de la solución instalada no es la que declara el archivo.
+
+| Qué | Aplicar | Verificar (falta y sobra) |
+|---|---|---|
+| Variables de entorno (§3) | Escribe el valor actual de las que el archivo declara | Las 12 con valor válido; ninguna `sanic_dbac_ev_*` sin declarar |
+| Configuración de Entrega de tarjeta (DC-07) | Carga las filas por clave de negocio y llama a `PublicarConfiguracion` | Versión publicada igual a la del archivo |
+| Secreto del HMAC (D-27) | Si no hay fila vigente, la crea con un valor de `crypto.getRandomValues`, que **no se muestra ni se guarda en ningún otro lado** | Exactamente **una** fila vigente, **contada sin leer el valor** |
+| Roles por usuario (E-14) | Asocia los roles a los usuarios que lista el archivo | Cada usuario con sus roles y ningún usuario con un rol de DistriBAC que el archivo no lista |
+| Flujos F1 y F2 | Los enciende, F1 primero | Encendidos y con dueño la cuenta de servicio (AL-10) |
+| Código y protección | — | Versión del ensamblado, los 8 pasos activos y ninguno de más, las 5 API con su gate, ningún rol de DistriBAC con `prvBypassCustomPlugins` |
+| Perfil sin conexión | — | Publicado (V-20) |
+
+Al final muestra un informe y ofrece descargarlo en JSON. Nunca muestra un valor de la tabla Secreto. En el estudio se usa el mismo instalador con `estudio.json`, así que cada release se prueba con el camino que va a correr en BAC.
+
+## 3. Variables de entorno y referencias de conexión
+
+Las de valor común llevan **valor por defecto** en la solución; las propias del entorno van **sin valor**, así que el asistente de importación las pide, y el instalador las verifica.
+
+| Nombre lógico | Tipo | Valor por defecto | Propia del entorno | Lo usa |
 |---|---|---|---|---|
-| `sanic_dbac_ev_tamanolote` | Número | 50 | 50 | `ProcesarFilas` |
-| `sanic_dbac_ev_maximofilas` | Número | 2000 | 2000 | `ProcesarArchivo` |
-| `sanic_dbac_ev_maximobytes` | Número | 5242880 | lo que mida S-A06 (V-08) | `ProcesarArchivo` |
-| `sanic_dbac_ev_plazoevidenciaminutos` | Número | 120 | 120 | `Conciliar` |
-| `sanic_dbac_ev_retencionfiladias` | Número | 30 | 30 | `Conciliar` |
-| `sanic_dbac_ev_cuentaservicio` | Texto | Object ID de Entra de la cuenta de servicio del estudio | el de la de BAC | La protección, `ProcesarFilas`, `ObtenerEvidencia` (E-06) |
-| `sanic_dbac_ev_condicion4activa` | Sí/No | Sí | **No** hasta que Auditoría Interna firme C-05 | `ObtenerEvidencia` (D-12) |
-| `sanic_dbac_ev_umbralalertahoras` | Número | 4 | 4 | F2 |
-| `sanic_dbac_ev_diasavisofotos` | Número | 10 | 10 (I10) | F2 |
-| `sanic_dbac_ev_diasmaximofotos` | Número | 15 | 15 (I10) | F2 |
-| `sanic_dbac_ev_equipoteams` | Texto | equipo de prueba | lo da BAC | F2 |
-| `sanic_dbac_ev_canalteams` | Texto | canal de prueba | lo da BAC | F2 |
+| `sanic_dbac_ev_tamanolote` | Número | 50 | | `ProcesarFilas` |
+| `sanic_dbac_ev_maximofilas` | Número | 2000 | | `ProcesarArchivo` |
+| `sanic_dbac_ev_maximobytes` | Número | 5242880 (medido en S-A06, V-08 cerrada) | | `ProcesarArchivo` |
+| `sanic_dbac_ev_plazoevidenciaminutos` | Número | 120 | | `Conciliar` |
+| `sanic_dbac_ev_retencionfiladias` | Número | 30 | | `Conciliar` |
+| `sanic_dbac_ev_cuentaservicio` | Texto | — | Object ID de Entra de la cuenta de servicio | La protección, `ProcesarFilas`, `ObtenerEvidencia` (E-06) |
+| `sanic_dbac_ev_condicion4activa` | Sí/No | No | Sí cuando Auditoría Interna firme C-05 | `ObtenerEvidencia` (D-12) |
+| `sanic_dbac_ev_umbralalertahoras` | Número | 4 | | F2 |
+| `sanic_dbac_ev_diasavisofotos` | Número | 10 (I10) | | F2 |
+| `sanic_dbac_ev_diasmaximofotos` | Número | 15 (I10) | | F2 |
+| `sanic_dbac_ev_equipoteams` | Texto | — | lo da BAC | F2 |
+| `sanic_dbac_ev_canalteams` | Texto | — | lo da BAC | F2 |
 
-**La cuenta de servicio va como Object ID de Entra**, no como `systemuserid`: el Object ID es el mismo en los tres entornos de BAC y se puede leer sin entrar al entorno. Los plugins lo resuelven a `systemuserid` con una lectura por ejecución. Si no corresponde a **exactamente un** usuario activo, la llamada falla con `DBAC-CFG-001`. Si una variable falta, no tiene valor o el valor no es válido, falla con `DBAC-CFG-002`. Los dos códigos se suman al catálogo de `03` §7.
+La cuenta de servicio va como Object ID de Entra, resuelto a `systemuserid` por ejecución: `DBAC-CFG-001` si no corresponde a exactamente un usuario activo, `DBAC-CFG-002` si una variable falta o no es válida (a sumar a `03` §7). Ninguna variable es secreta.
 
-**Ninguna variable es secreta.** El secreto del HMAC es una fila de la tabla Secreto que crea TI en cada entorno (D-27). No viaja en la solución ni en estos archivos.
-
-| Referencia | Conector | Conexión en BAC | La usa |
+| Referencia | Conector | Conexión | La usa |
 |---|---|---|---|
 | `sanic_dbac_conr_dataverse` | Microsoft Dataverse | de la cuenta de servicio | F1, F2 |
 | `sanic_dbac_conr_teams` | Microsoft Teams | de la cuenta de servicio | F2 |
 
-## 3. Por entorno
+## 4. Instalar una versión
 
-| Momento | Qué | Cómo |
+| Momento | Qué | Quién |
 |---|---|---|
-| **Una vez, antes del primer despliegue** | Cuenta de servicio con licencia y el rol `SR - DBAC - Sistema` · conexiones de Dataverse y Teams de esa cuenta · el host de pipelines con Dev de BAC como origen y Test y Prod como destino, con aprobación delegada (AL-09) · idioma base de cada entorno (`01` §7, pendiente) · auditoría encendida en el entorno | Lista de preparación que se le entrega a BAC, con casillas |
-| **Una vez, después de la primera importación** | Fila de Secreto vigente, creada por TI con custodia dual (D-27) · roles asignados por usuario (E-14) · configuración de Entrega de tarjeta cargada y publicada con `PublicarConfiguracion` · perfil sin conexión publicado | Lista humana. La configuración, con el playbook de datos |
-| **Automático después de cada importación** (`posdespliegue.py`) | Versión del ensamblado igual a la esperada · los 8 pasos registrados y activos, y ninguno de más · las 5 API presentes con su gate · las 12 variables con valor · exactamente **una** fila de Secreto vigente, **contándola sin leer el valor** · flujos activos y de la cuenta de servicio · ningún rol de DistriBAC con `prvBypassCustomPlugins` | Script. Cada comprobación compara en los dos sentidos: lo que falta y lo que sobra |
-| **Humano después de cada importación que trae flujos nuevos o cambiados** | Encender F1 y después F2 · respaldo manual antes de Prod (AL-08) | Lista en el resumen del despliegue |
+| **Una vez por entorno** | Cuenta de servicio con licencia y rol `SR - DBAC - Sistema` · sus conexiones de Dataverse y Teams · idioma base (`01` §7) · auditoría encendida | Dueño de la solución con BAC |
+| **Cada versión** | (1) Respaldo si es Prod. (2) Importar la administrada con *Upgrade*, eligiendo las conexiones y cargando las variables que pida. (3) Abrir el instalador, **Verificar**, revisar, **Aplicar**, **Verificar** otra vez hasta informe limpio | Cuenta de servicio |
 
-## 4. Antes del primer componente (E-07)
+En el estudio, cada release pasa antes por el mismo ciclo sobre un entorno limpio (V-23).
 
-En el Dev del estudio, en este orden, y verificando cada borrado releyendo el entorno:
+## 5. Antes del primer componente (E-07)
 
-1. Apagar y borrar los flujos de la PoC, si quedó alguno.
-2. Borrar la app canvas de la PoC y los perfiles sin conexión `DistriBAC PoC - Oficial` y los del spike.
-3. Borrar los pasos y los ensamblados de la PoC, del spike C-01 y de S-ASG, y la Custom API `sanic_dbac_s1_Conciliar`.
-4. Borrar los roles `SR - DBAC - Oficial PoC` y `SR - DBAC - Spike S2` (S-ASG).
-5. Borrar las tablas `sanic_dbac_tbl_*`, `sanic_dbac_s1_*` y `sanic_dbac_s2_*`, y sus choices.
-6. Borrar la solución `sanic_dbac_sol_poc`.
-7. Comprobar que no queda **ningún** componente con prefijo `sanic_dbac_` ni rol `SR - DBAC -`.
+Sin cambios respecto de la v1: en el Dev del estudio, con un script de lista explícita que muestra lo que borra y pide confirmación, se borran flujos, app canvas, perfiles sin conexión, pasos, ensamblados, Custom API, roles, tablas y choices de la PoC y de los spikes (C-01, S-ASG, S-A06 con su app `S6 Spike carga` y su página), y la solución `sanic_dbac_sol_poc`; al final se comprueba que no queda ningún componente `sanic_dbac_` ni rol `SR - DBAC -`. La evidencia queda en `poc/resultados/` y `spikes/`.
 
-Lo hace un script con lista explícita de lo que borra (no "todo lo que empiece con…"), que primero muestra la lista y pide confirmación. La evidencia de la PoC ya está en `poc/resultados/`.
-
-## 5. Verificaciones abiertas
+## 6. Verificaciones abiertas
 
 | # | Qué | Dónde |
 |---|---|---|
-| V-20 | El perfil sin conexión viaja en la solución como dependencia de la app y llega **publicado** al destino, o hay que publicarlo después de importar | Primera exportación del Corte A, importándola en un entorno de prueba del estudio |
-| V-21 | BAC acepta el despliegue delegado con la cuenta de servicio como identidad (AL-09). Si no, `posdespliegue.py` reasigna flujos y referencias | Con BAC, antes del primer despliegue a Test |
-| V-22 | Dónde corre el build y si hay host de pipelines (I9) | Con BAC |
+| V-20 | El perfil sin conexión viaja como dependencia de la app y llega publicado, o hay que publicarlo después | Primera exportación del Corte A, importada en un entorno limpio del estudio |
+| V-23 | El ciclo completo de §4 funciona en un entorno limpio: importar la administrada por la interfaz y dejar el informe del instalador limpio | Ídem |
+| V-24 | El recurso web abierto por URL directa llama a la Web API con la sesión (sin `Xrm`), y puede escribir el valor de una variable de entorno de una solución administrada | Spike corto en el Dev del estudio, antes de construir el instalador |
+
+V-21 y V-22 de la v1 se cierran: no aplican.
