@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · MDA - DBAC - Gestion (07)</title>
+<style>
+  :root { --azul:#0f6cbd; --borde:#d1d1d1; --gris:#f5f5f5; --texto:#242424; --suave:#616161; --ok:#107c10; --mal:#c50f1f; --aviso:#bc4b09; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px "Segoe UI", system-ui, sans-serif; color:var(--texto); background:#fff; }
+  header { height:48px; background:#1b1a19; color:#fff; display:flex; align-items:center; gap:16px; padding:0 16px; }
+  header b { font-weight:600; }
+  header label { margin-left:auto; font-size:13px; }
+  header select { margin-left:6px; }
+  .nota { background:#fff4ce; padding:6px 16px; font-size:12px; border-bottom:1px solid var(--borde); }
+  main { display:flex; height:calc(100vh - 78px); }
+  nav { width:230px; background:var(--gris); border-right:1px solid var(--borde); overflow:auto; padding:8px 0; }
+  nav h3 { font-size:12px; text-transform:uppercase; color:var(--suave); margin:14px 16px 4px; }
+  nav h4 { font-size:12px; color:var(--suave); margin:8px 16px 2px; font-weight:600; }
+  nav a { display:block; padding:6px 24px; color:var(--texto); text-decoration:none; cursor:pointer; }
+  nav a.activo { background:#fff; border-left:3px solid var(--azul); padding-left:21px; font-weight:600; }
+  section { flex:1; overflow:auto; padding:16px 24px; }
+  .barra { display:flex; gap:8px; margin:8px 0 12px; flex-wrap:wrap; }
+  button { font:inherit; padding:5px 12px; border:1px solid var(--borde); background:#fff; border-radius:4px; cursor:pointer; }
+  button.prim { background:var(--azul); color:#fff; border-color:var(--azul); }
+  button:disabled { opacity:.45; cursor:default; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #eee; font-size:13px; }
+  th { color:var(--suave); font-weight:600; border-bottom:1px solid var(--borde); }
+  tr.sel { background:#ebf3fc; }
+  .vistas { margin-left:8px; }
+  .tarjeta { border:1px solid var(--borde); border-radius:6px; padding:12px 16px; margin-bottom:12px; }
+  .fila { display:flex; gap:24px; flex-wrap:wrap; }
+  .dato small { display:block; color:var(--suave); font-size:11px; }
+  .chip { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#eee; }
+  .chip.ok { background:#dff6dd; color:var(--ok); } .chip.mal { background:#fde7e9; color:var(--mal); } .chip.av { background:#fff4ce; color:var(--aviso); }
+  .foto { width:160px; height:110px; background:repeating-linear-gradient(45deg,#ddd,#ddd 8px,#eee 8px,#eee 16px); display:flex; align-items:center; justify-content:center; color:var(--suave); font-size:12px; border-radius:4px; }
+  input[type=text], textarea, select.campo { font:inherit; padding:5px; border:1px solid var(--borde); border-radius:4px; width:100%; max-width:420px; }
+  textarea { height:60px; }
+  label.campo { display:block; margin:8px 0 2px; font-size:12px; color:var(--suave); }
+  .msg { margin-top:10px; font-size:13px; }
+  .gris { color:var(--suave); font-size:12px; }
+  .barraprog { height:8px; background:#eee; border-radius:4px; overflow:hidden; max-width:420px; }
+  .barraprog div { height:100%; background:var(--azul); width:0; transition:width .3s; }
+</style>
+</head>
+<body>
+<header>
+  <b>Power Apps</b><span>|</span><span>DBAC Gestion</span>
+  <label>Ver como
+    <select id="rol">
+      <option value="Sup">Supervisor</option>
+      <option value="BO">Back office (ACTIVACION, RECEPTOR)</option>
+      <option value="Adm">Administrador funcional</option>
+      <option value="Aud">Auditoria</option>
+    </select>
+  </label>
+</header>
+<div class="nota">Mockup del diseño <b>07</b> (BP-PP-102). Datos inventados. El menú se arma con lo que cada rol puede leer (AM-02); las páginas son las dos custom pages.</div>
+<main>
+  <nav id="nav"></nav>
+  <section id="vista"></section>
+</main>
+<script>
+// ---------- datos inventados ----------
+const etapas = { POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", ACTIVADA:"Activada", EN_DEVOLUCION:"En devolucion", DEVUELTA:"Devuelta" };
+const asign = [
+  { n:"ASG-00000101", cli:"Cliente 0101", etapa:"ENTREGADA", rolcola:"ACTIVACION", prop:"oficial3", tomada:"", desde:6.5, t4:"4821" },
+  { n:"ASG-00000102", cli:"Cliente 0102", etapa:"ENTREGADA", rolcola:"ACTIVACION", prop:"oficial7", tomada:"bo1", desde:1.2, t4:"1190" },
+  { n:"ASG-00000103", cli:"Cliente 0103", etapa:"POR_ENTREGAR", rolcola:"", prop:"oficial3", tomada:"", desde:20, t4:"7713" },
+  { n:"ASG-00000104", cli:"Cliente 0104", etapa:"EN_DEVOLUCION", rolcola:"RECEPTOR", prop:"oficial2", tomada:"", desde:30, t4:"0055" },
+  { n:"ASG-00000105", cli:"Cliente 0105", etapa:"EN_DEVOLUCION", rolcola:"RECEPTOR", prop:"oficial2", tomada:"", desde:26, t4:"3301" },
+  { n:"ASG-00000106", cli:"Cliente 0106", etapa:"POR_ENTREGAR", rolcola:"", prop:"supervisor", tomada:"", desde:3, t4:"9047" },
+];
+const historial = {
+  "ASG-00000101": [
+    { ev:"Asignada", accion:"", autor:"supervisor", est:"Validado", motivo:"", com:"", fecha:"12/12 08:10", evid:0 },
+    { ev:"Accion", accion:"Entregar", autor:"oficial3", est:"Validado", motivo:"", com:"Entregada al titular", fecha:"13/12 09:42", evid:3 },
+  ],
+  "ASG-00000103": [
+    { ev:"Accion", accion:"No localizado", autor:"oficial3", est:"Para revision", motivo:"Foto faltante", com:"", fecha:"13/12 07:15", evid:2 },
+  ],
+};
+const accionesBO = {
+  ENTREGADA: [ { c:"ACTIVAR", e:"Activar tarjeta", rol:"ACTIVACION", bloque:false, borra:false },
+               { c:"DOCS_CM", e:"Documentos cargados en el Content Manager", rol:"ACTIVACION", bloque:false, borra:true },
+               { c:"CON_FOTO", e:"Reentregar con foto", rol:"ACTIVACION", bloque:false, foto:true } ],
+  EN_DEVOLUCION: [ { c:"RECIBIR", e:"Confirmar recepcion", rol:"RECEPTOR", bloque:true, borra:false } ],
+};
+const misRoles = { Sup:[], BO:["ACTIVACION","RECEPTOR"], Adm:[], Aud:[] };
+const yo = { Sup:"supervisor", BO:"bo1", Adm:"admin", Aud:"auditor" };
+
+// ---------- menú (lo que cada rol lee, 04) ----------
+const menu = [
+  { area:"Operacion", grupos:[
+    { g:"Carga", items:[ ["Cargar archivo","carga",["Sup"]], ["Lotes","lotes",["Sup","Adm","Aud"]] ] },
+    { g:"Asignaciones", items:[ ["Asignaciones","asign",["Sup","BO","Adm","Aud"]], ["Clientes","nada",["Sup","BO","Adm","Aud"]] ] },
+    { g:"Seguimiento", items:[ ["Historial","hist",["Sup","BO","Adm","Aud"]], ["Anulaciones","nada",["Sup","BO","Adm","Aud"]] ] } ]},
+  { area:"Back office", grupos:[
+    { g:"Cola", items:[ ["Mi cola","cola",["Sup","BO"]], ["Confirmar en bloque","bloque",["Sup","BO"]] ] } ]},
+  { area:"Configuracion", grupos:[
+    { g:"Flujo", items:[ ["Tipos","tipos",["Sup","BO","Adm","Aud"]], ["Etapas","nada",["Sup","BO","Adm","Aud"]], ["Acciones","nada",["Sup","BO","Adm","Aud"]] ] },
+    { g:"Publicado", items:[ ["Acciones disponibles","nada",["Sup","BO","Adm","Aud"]] ] } ]},
+  { area:"Auditoria", grupos:[
+    { g:"Accesos", items:[ ["Accesos a evidencia","accesos",["Adm","Aud"]] ] } ]},
+];
+const $ = s => document.querySelector(s);
+let rol = "Sup", actual = "asign";
+
+function pintarMenu() {
+  let h = "";
+  for (const a of menu) {
+    const grupos = a.grupos.map(g => ({ g:g.g, items:g.items.filter(i => i[2].includes(rol)) })).filter(g => g.items.length);
+    if (!grupos.length) continue;
+    h += `<h3>${a.area}</h3>`;
+    for (const g of grupos) {
+      h += `<h4>${g.g}</h4>` + g.items.map(i => `<a data-v="${i[1]}" class="${i[1]===actual?'activo':''}">${i[0]}</a>`).join("");
+    }
+  }
+  $("#nav").innerHTML = h;
+  $("#nav").querySelectorAll("a").forEach(a => a.onclick = () => { actual = a.dataset.v; pintar(); });
+}
+
+function horas(h) { return h < 24 ? h.toFixed(1) + " h" : Math.floor(h/24) + " d"; }
+
+// ---------- vistas de Asignacion ----------
+function vistaAsign(titulo, filas, conAsignar) {
+  let sel = null;
+  const cuerpo = () => filas.map((a,i) => `<tr data-i="${i}" class="${sel===i?'sel':''}"><td><input type="checkbox" ${sel===i?'checked':''}></td><td>${a.n}</td><td>${a.cli}</td><td>${etapas[a.etapa]}</td><td>${a.prop}</td><td>${a.tomada||"—"}</td><td>${horas(a.desde)}</td><td>${a.t4}</td></tr>`).join("");
+  const puedeRevisar = ["Sup","BO"].includes(rol);
+  $("#vista").innerHTML = `
+    <h2>Asignaciones <select class="vistas" id="selvista">${["Asignaciones abiertas","Sin asignar","Mi cola","Tomadas por mi","Vencidas","Cerradas"].map(v=>`<option ${v===titulo?'selected':''}>${v}</option>`).join("")}</select></h2>
+    <div class="barra">
+      ${conAsignar ? '<button id="asignar" disabled>Asignar</button>' : ''}
+      ${puedeRevisar ? '<button id="revisar" disabled>Revisar</button>' : ''}
+      <span class="gris">Sin "Nuevo" (AM-07) · sin "Exportar a Excel" (nadie tiene el privilegio)</span>
+    </div>
+    <table><thead><tr><th></th><th>Numero</th><th>Cliente</th><th>Etapa</th><th>Propietario</th><th>Tomada por</th><th>En etapa</th><th>Tarjeta</th></tr></thead><tbody id="tb"></tbody></table>`;
+  const enganchar = () => {
+    $("#tb").innerHTML = cuerpo();
+    $("#tb").querySelectorAll("tr").forEach(tr => tr.onclick = () => { sel = +tr.dataset.i; enganchar(); });
+    if ($("#revisar")) { $("#revisar").disabled = sel===null; $("#revisar").onclick = () => paginaRevision(filas[sel]); }
+    if ($("#asignar")) { $("#asignar").disabled = sel===null; $("#asignar").onclick = () => alert("Diálogo Asignar nativo. Lo valida el plugin Reasignar (03 §6.3)."); }
+  };
+  enganchar();
+  $("#selvista").onchange = e => {
+    const v = e.target.value;
+    const f = { "Asignaciones abiertas": asign, "Sin asignar": asign.filter(a=>a.prop===yo[rol]),
+      "Mi cola": asign.filter(a=>a.rolcola && misRoles[rol].includes(a.rolcola)),
+      "Tomadas por mi": asign.filter(a=>a.tomada===yo[rol]), "Vencidas": asign.filter(a=>a.rolcola && a.desde>4), "Cerradas": [] }[v];
+    vistaAsign(v, f, conAsignar);
+  };
+}
+
+// ---------- página Revision de asignacion, modo asignación ----------
+function paginaRevision(a) {
+  const hist = historial[a.n] || [];
+  const roles = misRoles[rol];
+  const enCola = a.rolcola && roles.includes(a.rolcola);
+  const acciones = (accionesBO[a.etapa] || []).filter(x => roles.includes(x.rol));
+  const esSup = rol === "Sup";
+  $("#vista").innerHTML = `
+    <div class="barra"><button id="volver">← Volver</button><span class="gris">CPage - DBAC - Revision de asignacion · Param("id") = ${a.n}</span></div>
+    <div class="tarjeta"><div class="fila">
+      ${[["Numero",a.n],["Cliente",a.cli],["Tipo","Entrega de tarjeta"],["Etapa",etapas[a.etapa]],["Tiempo en la etapa",horas(a.desde)],["Tomada por",a.tomada||"—"],["Tarjeta",a.t4],["Propietario",a.prop]].map(d=>`<div class="dato"><small>${d[0]}</small>${d[1]}</div>`).join("")}
+    </div></div>
+    <div class="tarjeta"><b>Historial</b>
+      <table><thead><tr><th>Evento</th><th>Accion</th><th>Autor</th><th>Estado</th><th>Motivo</th><th>Comentario</th><th>Fecha disp.</th><th></th></tr></thead><tbody>
+      ${hist.map((h,i)=>`<tr><td>${h.ev}</td><td>${h.accion||"—"}</td><td>${h.autor}</td><td><span class="chip ${h.est==='Validado'?'ok':h.est==='Para revision'?'av':''}">${h.est}</span></td><td>${h.motivo||"—"}</td><td>${h.com||"—"}</td><td>${h.fecha}</td>
+        <td>${h.evid?`<button data-ev="${i}">Ver evidencia (${h.evid})</button>`:''} ${esSup?`<button data-an="${i}">Anular</button>`:''}</td></tr>`).join("") || '<tr><td colspan="8" class="gris">Sin eventos</td></tr>'}
+      </tbody></table>
+      <div id="evid"></div>
+    </div>
+    ${(acciones.length || roles.length) ? `<div class="tarjeta"><b>Accion de back office</b>
+      ${acciones.length ? `
+      <label class="campo">Accion</label>
+      <select class="campo" id="acc">${acciones.map((x,i)=>`<option value="${i}" ${x.foto?'disabled':''}>${x.e}${x.foto?' — se registra desde la app de campo':''}</option>`).join("")}</select>
+      <label class="campo">Comentario</label><textarea id="com"></textarea>
+      <div id="dl"><label class="campo">Deep link del Content Manager (obligatorio)</label><input type="text" id="deeplink" placeholder="https://..."></div>
+      <div class="barra"><button class="prim" id="registrar">Registrar</button>
+        ${enCola ? `<button id="tomar">${a.tomada===yo[rol]?'Liberar':'Tomar'}</button>` : ''}</div>`
+      : '<p class="gris">No hay acciones de back office para sus roles en esta etapa.</p>'}
+      <div class="msg" id="msg"></div></div>` : ''}
+    ${esSup ? `<div class="tarjeta"><b>Supervisor</b>
+      <label class="campo">Corregir etapa a</label>
+      <select class="campo" id="etc">${Object.entries(etapas).map(([c,e])=>`<option value="${c}">${e}</option>`).join("")}</select>
+      <label class="campo">Comentario (obligatorio)</label><textarea id="comsup"></textarea>
+      <div class="barra"><button class="prim" id="corregir">Corregir etapa</button></div><div class="msg" id="msgsup"></div></div>` : ''}`;
+  $("#volver").onclick = pintar;
+  document.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => {
+    const n = hist[+b.dataset.ev].evid;
+    const puede = rol === "Sup" || rol === "Adm";
+    $("#evid").innerHTML = puede
+      ? `<p class="gris">ObtenerEvidencia(historialid, indice 0..${n-1}) · una lectura = un Acceso · sin descarga (RF-22)</p><div class="fila">${Array.from({length:n},(_,i)=>i<2?`<div class="foto">FOTO_${i?'REVERSO':'FRENTE'}</div>`:`<div class="dato"><small>NUMERO_ID (dato sensible)</small>001-010190-0001A</div>`).join("")}</div>`
+      : `<p class="msg" style="color:var(--mal)">No tiene acceso a esta evidencia (DBAC-SEG-002). Back office la ve cuando la condicion 4 este activa (C-05).</p>`;
+  });
+  document.querySelectorAll("[data-an]").forEach(b => b.onclick = () => alert("Anular: motivo del catálogo MOTIVO_ANULACION + comentario obligatorio → Patch(Anulaciones). No mueve la etapa (DD-08)."));
+  const accSel = () => acciones[+($("#acc")||{}).value || 0];
+  const dl = () => { if ($("#dl")) $("#dl").style.display = accSel() && accSel().borra ? "" : "none"; };
+  if ($("#acc")) { $("#acc").onchange = dl; dl(); }
+  if ($("#registrar")) $("#registrar").onclick = () => {
+    const x = accSel();
+    if (x.borra && !/^https?:\/\/\S+$/.test($("#deeplink").value)) { $("#msg").innerHTML = '<span style="color:var(--mal)">Falta el deep link o no es una URL.</span>'; return; }
+    $("#msg").innerHTML = `<span style="color:var(--ok)">Registrado "${x.e}". La etapa se actualiza en unos minutos.</span> <span class="gris">(Historial con etapa de origen ${a.etapa}, secuencia = la mayor tuya + 1; lo aplica Conciliar)</span>`;
+  };
+  if ($("#tomar")) $("#tomar").onclick = () => { a.tomada = a.tomada===yo[rol] ? "" : yo[rol]; paginaRevision(a); };
+  if ($("#corregir")) $("#corregir").onclick = () => {
+    $("#msgsup").innerHTML = $("#comsup").value.trim()
+      ? `<span style="color:var(--ok)">Evento "Etapa corregida" registrado. Conciliar marca Resuelto lo anterior en revision.</span>`
+      : `<span style="color:var(--mal)">El comentario es obligatorio (HIS-003).</span>`;
+  };
+}
+
+// ---------- página Revision de asignacion, modo bloque ----------
+function paginaBloque() {
+  const roles = misRoles[rol].length ? misRoles[rol] : ["ACTIVACION","RECEPTOR"];
+  const etapasRol = Object.keys(accionesBO).filter(e => accionesBO[e].some(x => roles.includes(x.rol) && x.bloque));
+  $("#vista").innerHTML = `
+    <h2>Confirmar en bloque</h2><p class="gris">CPage - DBAC - Revision de asignacion, sin registro (AM-04): primero la accion, despues las asignaciones.</p>
+    <div class="tarjeta">
+      <label class="campo">Tipo</label><select class="campo"><option>Entrega de tarjeta</option></select>
+      <label class="campo">Etapa</label><select class="campo" id="be">${etapasRol.map(e=>`<option value="${e}">${etapas[e]}</option>`).join("")}</select>
+      <label class="campo">Accion (solo "permite bloque")</label><select class="campo" id="ba"></select>
+    </div>
+    <div class="tarjeta"><div class="barra"><button id="todas">Seleccionar todas</button></div>
+      <table><thead><tr><th></th><th>Numero</th><th>Cliente</th><th>Propietario</th><th>En etapa</th></tr></thead><tbody id="bt"></tbody></table>
+      <label class="campo">Comentario</label><textarea id="bc"></textarea>
+      <div class="barra"><button class="prim" id="bconf">Confirmar</button></div><div class="msg" id="bm"></div></div>`;
+  const cargar = () => {
+    const e = $("#be").value;
+    $("#ba").innerHTML = (accionesBO[e]||[]).filter(x=>x.bloque).map(x=>`<option>${x.e}</option>`).join("");
+    $("#bt").innerHTML = asign.filter(a=>a.etapa===e).map(a=>`<tr><td><input type="checkbox"></td><td>${a.n}</td><td>${a.cli}</td><td>${a.prop}</td><td>${horas(a.desde)}</td></tr>`).join("");
+  };
+  $("#be").onchange = cargar; cargar();
+  $("#todas").onclick = () => document.querySelectorAll("#bt input").forEach(c => c.checked = true);
+  $("#bconf").onclick = () => {
+    const n = [...document.querySelectorAll("#bt input")].filter(c=>c.checked).length;
+    $("#bm").innerHTML = n ? `<span style="color:var(--ok)">${n} registradas, 0 con error.</span> <span class="gris">(ForAll + IfError, un Historial por asignacion)</span>` : '<span style="color:var(--mal)">Seleccione al menos una.</span>';
+  };
+}
+
+// ---------- página Carga de archivo ----------
+function paginaCarga(modoLote) {
+  $("#vista").innerHTML = `
+    <h2>Cargar archivo</h2><p class="gris">CPage - DBAC - Carga de archivo · PCF CargaArchivo + Environment.sanic_dbac_capi_* (AM-03)</p>
+    <div class="tarjeta">
+      ${modoLote ? '<p>Lote <b>LOT-00000042</b> (modo lote, desde "Ver reporte")</p>' : `
+      <div class="barra"><input type="file" id="arch" accept=".csv"><button class="prim" id="proc" disabled>Procesar</button></div>`}
+      <div class="barraprog"><div id="prog"></div></div>
+      <div class="msg" id="est">${modoLote ? '' : 'Elija el archivo CSV del dia.'}</div>
+      <div id="res"></div>
+    </div>`;
+  const resumen = () => {
+    $("#res").innerHTML = `<table style="max-width:520px;margin-top:10px"><tr><th>Estado</th><td><span class="chip ok">Procesado</span></td></tr><tr><th>Filas</th><td>320</td></tr><tr><th>Cargadas</th><td>301</td></tr><tr><th>Con advertencia</th><td>12</td></tr><tr><th>Rechazadas</th><td>7</td></tr></table>
+      <div class="barra"><button id="rep">Descargar reporte</button><span class="gris">El PCF lee Error de carga de a 500 y arma el CSV (AM-05)</span></div>`;
+    $("#rep").onclick = () => {
+      const csv = "﻿fila;tipo;tarjeta_ultimos4;cif_ultimos4;codigo;columna;motivo;severidad\n17;ENTREGA_TARJETA;4821;0042;CAR-103;CIF;CIF invalido;Error\n58;ENTREGA_TARJETA;;;CAR-201;USUARIO;No se encontro el usuario asignado (advertencia);Advertencia\n";
+      const url = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
+      const el = document.createElement("a"); el.href = url; el.download = "LOT-00000042-reporte.csv"; el.click(); URL.revokeObjectURL(url);
+    };
+  };
+  if (modoLote) { $("#prog").style.width = "100%"; resumen(); return; }
+  $("#arch").onchange = e => { $("#proc").disabled = !e.target.files.length; $("#est").textContent = e.target.files.length ? `Leido en memoria: ${e.target.files[0].name} (${e.target.files[0].size} bytes). No se guarda.` : ""; };
+  $("#proc").onclick = () => {
+    $("#proc").disabled = true; let pend = 320;
+    $("#est").textContent = "Validando archivo (ProcesarArchivo)...";
+    const paso = () => {
+      pend = Math.max(0, pend - 50);
+      $("#prog").style.width = ((320 - pend) / 320 * 100) + "%";
+      $("#est").textContent = pend ? `ProcesarFilas: quedan ${pend} filas` : "Listo.";
+      if (pend) setTimeout(paso, 450); else resumen();
+    };
+    setTimeout(paso, 600);
+  };
+}
+
+function vistaSimple(titulo, cols, filas, extra) {
+  $("#vista").innerHTML = `<h2>${titulo}</h2><div class="barra">${extra||''}</div><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+function pintar() {
+  pintarMenu();
+  const v = actual;
+  if (v==="asign") vistaAsign("Asignaciones abiertas", asign, rol==="Sup");
+  else if (v==="cola") vistaAsign("Mi cola", asign.filter(a=>a.rolcola && (rol==="Sup" || misRoles[rol].includes(a.rolcola))), false);
+  else if (v==="bloque") paginaBloque();
+  else if (v==="carga") paginaCarga(false);
+  else if (v==="lotes") { vistaSimple("Lotes de carga · Mis lotes", ["Numero","Archivo","Estado","Filas","Cargadas","Con advertencia","Rechazadas"], [["LOT-00000042","entregas-1312.csv",'<span class="chip ok">Procesado</span>',320,301,12,7]], rol==="Sup"?'<button id="vr">Ver reporte</button>':''); if ($("#vr")) $("#vr").onclick = () => paginaCarga(true); }
+  else if (v==="hist") vistaSimple("Historial · Para revision", ["Nombre","Asignacion","Evento","Motivo","Propietario","Fecha disp."], [["ASG-00000103/4/NO_LOCALIZADO","ASG-00000103","Accion","Foto faltante","oficial3","13/12 07:15"]]);
+  else if (v==="tipos") { vistaSimple("Tipos de asignacion · Activos", ["Codigo","Nombre","Activo"], [["ENTREGA_TARJETA","Entrega de tarjeta","Si"]], rol==="Adm"?'<button class="prim" id="pub">Publicar configuracion</button>':''); if ($("#pub")) $("#pub").onclick = () => alert("Environment.sanic_dbac_capi_publicarconfiguracion() → Notify(\"Publicada la version 8\")"); }
+  else if (v==="accesos") vistaSimple("Accesos a evidencia", ["Numero","Evidencia","Asignacion","Accedido por","Fecha","Condicion"], [["ACC-00000009","EVI-00000031","ASG-00000101","supervisor","13/12 10:02","Supervisor de la unidad"]]);
+  else $("#vista").innerHTML = '<p class="gris">Vista nativa de la tabla (formularios y vistas de 07 §2 y §3).</p>';
+}
+$("#rol").onchange = e => { rol = e.target.value; actual = { Sup:"asign", BO:"cola", Adm:"tipos", Aud:"accesos" }[rol]; pintar(); };
+pintar();
+</script>
+</body>
+</html>
