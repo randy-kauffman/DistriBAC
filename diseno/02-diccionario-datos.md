@@ -619,10 +619,10 @@ Solo texto, sin lookups (§6 Datos, D-30).
 
 | Columna | Visible es · en | Tipo | Req | Aud | Escribe | Nota |
 |---|---|---|---|---|---|---|
-| `sanic_nombre` | Version · Version | T(10) | S | - | TI | `V1`. Clave de negocio |
-| `sanic_version` | Version (numero) · Version Number | E (1 a 999) | S | - | TI | |
-| `sanic_valor` | Valor · Value | T(100) | S | - | TI | 32 bytes aleatorios en base64. Nunca se devuelve ni se registra |
-| `sanic_vigente` | Vigente · Current | B | S | - | TI | Una sola vigente (D-27) |
+| `sanic_nombre` | Version · Version | T(10) | S | - | Instalador | `V1`. Clave de negocio |
+| `sanic_version` | Version (numero) · Version Number | E (1 a 999) | S | - | Instalador | |
+| `sanic_valor` | Valor · Value | T(100) | S | - | Instalador | 32 bytes aleatorios en base64. Nunca se devuelve ni se registra |
+| `sanic_vigente` | Vigente · Current | B | S | - | Instalador | Una sola vigente (D-27). Generado por el instalador, sin copia (E-16) |
 
 Clave: `sanic_dbac_key_secreto_nombre`. Tabla sin auditoría.
 

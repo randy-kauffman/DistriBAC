@@ -1,6 +1,6 @@
 # 09. ALM y despliegue (Corte A)
 
-Proyecto: 2026-006-distribac · Etapa 3 · Estado: **v2 aprobada por el dueño de la solución el 2026-12-13** (la v1 con pipelines de Power Platform fue rechazada ese día), salvo la fila del secreto del HMAC de §2, pendiente de confirmar (D-27). Excepción a la definición: E-15
+Proyecto: 2026-006-distribac · Etapa 3 · Estado: **v2 aprobada por el dueño de la solución el 2026-12-13** (la v1 con pipelines de Power Platform fue rechazada ese día). Excepciones a la definición: E-15 y E-16 (secreto del HMAC)
 
 Fuentes: definición §6 "Entornos y despliegue" y D-22; E-07; `01` (nombres); `03` DC-07 (parámetros); `08` §1 (build y versión). Dirección del dueño de la solución (2026-12-13): **cada versión se entrega como un GitHub Release con la solución administrada y la no administrada; toda configuración que vive en tablas la aplica un script que usa la sesión de quien instala, sin app registration.** La instalación en BAC la hace la cuenta de servicio y la conduce el dueño de la solución.
 
@@ -49,7 +49,7 @@ Dos modos: **Verificar** (solo lee; el default) y **Aplicar** (escribe lo que fa
 |---|---|---|
 | Variables de entorno (§3) | Escribe el valor actual de las que el archivo declara | Las 12 con valor válido; ninguna `sanic_dbac_ev_*` sin declarar |
 | Configuración de Entrega de tarjeta (DC-07) | Carga las filas por clave de negocio y llama a `PublicarConfiguracion` | Versión publicada igual a la del archivo |
-| Secreto del HMAC (D-27) | Si no hay fila vigente, la crea con un valor de `crypto.getRandomValues`, que **no se muestra ni se guarda en ningún otro lado** | Exactamente **una** fila vigente, **contada sin leer el valor** |
+| Secreto del HMAC (D-27) | Si no hay fila vigente, la crea con un valor de `crypto.getRandomValues`, que **no se muestra ni se guarda en ningún otro lado**, sin copia de respaldo (E-16) | Exactamente **una** fila vigente, **contada sin leer el valor** |
 | Roles por usuario (E-14) | Asocia los roles a los usuarios que lista el archivo | Cada usuario con sus roles y ningún usuario con un rol de DistriBAC que el archivo no lista |
 | Flujos F1 y F2 | Los enciende, F1 primero | Encendidos y con dueño la cuenta de servicio (AL-10) |
 | Código y protección | — | Versión del ensamblado, los 8 pasos activos y ninguno de más, las 5 API con su gate, ningún rol de DistriBAC con `prvBypassCustomPlugins` |
