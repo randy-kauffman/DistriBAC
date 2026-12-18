@@ -41,6 +41,11 @@
   .camara .bar button { flex:1; }
   .aviso { background:#fff4ce; color:var(--aviso); font-size:12px; padding:8px 14px; border-top:1px solid var(--borde); }
   .nota { font-size:11px; color:var(--suave); }
+  .flujo { width:780px; max-width:100%; background:#fff; border-radius:8px; padding:14px 16px; font-size:13px; align-self:flex-start; }
+  .flujo h2 { font-size:15px; margin:0 0 4px; }
+  .flujo svg { width:100%; height:auto; display:block; }
+  .flujo .ley { display:flex; gap:14px; flex-wrap:wrap; color:var(--suave); font-size:12px; margin-top:6px; }
+  .flujo .ley i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:4px; }
 </style>
 </head>
 <body>
@@ -58,6 +63,12 @@
   <button id="sincronizar" style="width:100%">Sincronizar ahora</button>
   <p>Sin conexión todo se guarda en el teléfono y suma a "pendientes". Al sincronizar, los pendientes suben y el contador vuelve a 0. La etapa del servidor la mueve Conciliar unos minutos después; mientras tanto, la app muestra la <b>etapa efectiva</b> (05 §3).</p>
   <p>Corte B, lugar previsto: incidencias de sincronización, rechazos explicados en español y devoluciones que el oficial tiene en su poder.</p>
+</div>
+<div class="flujo">
+  <h2>Flujo de gestion · Entrega de tarjeta</h2>
+  <p class="nota">Etapas (cajas) y acciones (flechas) de la configuracion de ejemplo. Al abrir una asignacion en el telefono, se resalta su etapa efectiva.</p>
+  <svg id="svgflujo" viewBox="0 0 900 470" role="img" aria-label="Flujo de etapas y acciones de Entrega de tarjeta"></svg>
+  <div class="ley"><span><i style="background:#ebf3fc;border:1px solid #0f6cbd"></i>Etapa de campo (oficial)</span><span><i style="background:#f3eefc;border:1px solid #7a46c4"></i>Etapa de back office</span><span><i style="background:#eaf6ea;border:1px solid #107c10"></i>Etapa final</span><span><i style="background:#ffd400"></i>Etapa actual</span></div>
 </div>
 <script>
 {
@@ -234,8 +245,61 @@ function sincronizar() {
   pintar();
 }
 
+// ---------- flujo (etapas y acciones de la configuración de ejemplo) ----------
+const nodos = {
+  POR_ENTREGAR: { x:20,  y:200, t:"Por entregar", sub:"Inicial · Campo · Oficial", k:"campo" },
+  ENTREGADA:    { x:360, y:80,  t:"Entregada", sub:"Back office · Activacion", k:"bo" },
+  EN_DEVOLUCION:{ x:360, y:330, t:"En devolucion", sub:"Back office · Receptor", k:"bo" },
+  ACTIVADA:     { x:700, y:80,  t:"Activada", sub:"Final · Exitoso", k:"fin" },
+  DEVUELTA:     { x:700, y:330, t:"Devuelta", sub:"Final · No exitoso", k:"fin" },
+};
+const W = 170, H = 62;
+const flechas = [
+  { de:"POR_ENTREGAR", a:"ENTREGADA", t:"Entregar", q:"fotos, receptor" },
+  { de:"POR_ENTREGAR", a:"EN_DEVOLUCION", t:"Devolver al banco", q:"motivo" },
+  { de:"ENTREGADA", a:"ACTIVADA", t:"Activar tarjeta", q:"back office" },
+  { de:"EN_DEVOLUCION", a:"DEVUELTA", t:"Confirmar recepcion", q:"en bloque" },
+];
+const bucles = [
+  { en:"POR_ENTREGAR", t:["No localizado", "Llamada sin respuesta"], arriba:false },
+  { en:"ENTREGADA", t:["Documentos cargados (deep link)"], arriba:true },
+];
+const colores = { campo:["#ebf3fc","#0f6cbd"], bo:["#f3eefc","#7a46c4"], fin:["#eaf6ea","#107c10"] };
+function pintarFlujo(actualEtapa) {
+  const borde = (x, y, w, h, tx, ty) => {      // punto del borde de la caja hacia (tx, ty)
+    const cx = x + w/2, cy = y + h/2, dx = tx - cx, dy = ty - cy;
+    const k = Math.min(Math.abs((w/2) / (dx || 1e-9)), Math.abs((h/2) / (dy || 1e-9)));
+    return [cx + dx * k, cy + dy * k];
+  };
+  let svg = `<defs><marker id="pta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#616161"/></marker></defs>`;
+  for (const f of flechas) {
+    const A = nodos[f.de], B = nodos[f.a];
+    const [x1, y1] = borde(A.x, A.y, W, H, B.x + W/2, B.y + H/2);
+    const [x2, y2] = borde(B.x, B.y, W, H, A.x + W/2, A.y + H/2);
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#616161" stroke-width="1.6" marker-end="url(#pta)"/>
+      <rect x="${mx - 62}" y="${my - 17}" width="124" height="32" rx="4" fill="#fff"/>
+      <text x="${mx}" y="${my - 3}" text-anchor="middle" font-size="12" font-weight="600" fill="#242424">${f.t}</text>
+      <text x="${mx}" y="${my + 11}" text-anchor="middle" font-size="10" fill="#616161">${f.q}</text>`;
+  }
+  for (const [c, n] of Object.entries(nodos)) {
+    const [bg, bd] = colores[n.k], act = c === actualEtapa;
+    svg += `<rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="8" fill="${act ? '#ffd400' : bg}" stroke="${bd}" stroke-width="${act ? 3 : 1.4}"/>
+      <text x="${n.x + W/2}" y="${n.y + 26}" text-anchor="middle" font-size="14" font-weight="600" fill="#242424">${n.t}</text>
+      <text x="${n.x + W/2}" y="${n.y + 45}" text-anchor="middle" font-size="10.5" fill="#424242">${n.sub}</text>`;
+  }
+  for (const b of bucles) {
+    const n = nodos[b.en], y = b.arriba ? n.y : n.y + H, d = b.arriba ? -40 : 40;
+    svg += `<path d="M${n.x + 50},${y} C${n.x + 40},${y + d} ${n.x + 130},${y + d} ${n.x + 120},${y}" fill="none" stroke="#616161" stroke-width="1.4" marker-end="url(#pta)"/>` +
+      b.t.map((t, i) => `<text x="${n.x + W/2}" y="${b.arriba ? y - 44 - (b.t.length - 1 - i) * 14 : y + 52 + i * 14}" text-anchor="middle" font-size="11" fill="#424242">${t}</text>`).join("");
+  }
+  svg += `<text x="20" y="460" font-size="11" fill="#616161">Las flechas que vuelven a la misma caja son acciones que registran la gestion sin cambiar de etapa.</text>`;
+  document.querySelector("#svgflujo").innerHTML = svg;
+}
+
 function pintar() {
   pintarSync();
+  pintarFlujo(pantalla !== "lista" && actual ? etapaEfectiva(actual) : null);
   const p = $("#pant");
   p.innerHTML = pantalla === "lista" ? lista() : pantalla === "detalle" ? detalle() : formulario();
   if ($("#q")) $("#q").oninput = e => { buscar = e.target.value; pintar(); const q = $("#q"); q.focus(); q.setSelectionRange(buscar.length, buscar.length); };
