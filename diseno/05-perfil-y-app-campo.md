@@ -75,6 +75,19 @@ Si el destino es una etapa final, la asignación sale de la lista de abiertas en
 - Direcciones válidas: un toque abre el mapa con `Launch("geo:0,0?q=…")`.
 - Etapa efectiva, últimas acciones propias y botones de las acciones disponibles (§3).
 
+**Propuesta del 2026-12-17, pendiente de aprobación:** el detalle muestra **la tarjeta (últimos 4 dígitos) y el tipo**, para cotejar con lo que el oficial tiene en la mano, y un recuadro **"También lleva para este cliente"** con las demás asignaciones abiertas del mismo cliente (tarjeta, tipo y etapa efectiva), cada una con acceso a su detalle. Sale de Asignación filtrada por el mismo Cliente, que ya está en el perfil; por D-11 (un cliente, un responsable) todas son del mismo oficial. No cambia el perfil.
+
+### 4.2b Confirmar recepción (propuesta del 2026-12-17, pendiente de aprobación)
+
+Hoy se asume que lo que se carga lo tiene el oficial en la mano. Se propone que **la custodia empiece cuando el oficial la confirma**:
+
+- **Configuración, no código** (RNF-13): la etapa inicial de Entrega de tarjeta pasa a ser **"Por recibir"** (modo Campo). Sus acciones:
+  - **"Confirmar recepción"** → "Por entregar". Canal Back office (no pide teléfono ni dirección), solo comentario opcional y **permite bloque**.
+  - **"Reportar no recibida"** → **"No recibida"**, con comentario obligatorio. "No recibida" es una etapa en modo Back office con rol de cola **Supervisor** (un rol funcional más): aparece en su cola y en Vencidas. La resuelve con "Etapa corregida" a "Por recibir" cuando llega la tarjeta, o reasigna.
+- **En la app** (lo único nuevo): en Pendientes, si hay asignaciones en "Por recibir", un aviso **"N tarjetas por confirmar recepción"** abre la pantalla **Confirmar recepción**: lista por carga con los últimos 4 dígitos, casillas y "Seleccionar todas". Crea un Historial por asignación marcada, igual que una acción individual, también sin conexión. Solo ofrece acciones con "permite bloque", el mismo criterio de D-31 para back office.
+- **Cuándo:** al recibir físicamente el lote de tarjetas, antes de salir a ruta. Mientras no confirme, la asignación solo ofrece esas dos acciones: no puede registrar una entrega de algo que no confirmó tener.
+- **Toca:** el flujo de ejemplo de la configuración, `07` (la vista "Mi cola" del supervisor ya cubre "No recibida") y el plan de pruebas.
+
 ### 4.3 Ejecutar acción
 
 Lo que muestra:

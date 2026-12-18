@@ -41,7 +41,7 @@
   .camara .bar button { flex:1; }
   .aviso { background:#fff4ce; color:var(--aviso); font-size:12px; padding:8px 14px; border-top:1px solid var(--borde); }
   .nota { font-size:11px; color:var(--suave); }
-  .flujo { width:780px; max-width:100%; background:#fff; border-radius:8px; padding:14px 16px; font-size:13px; align-self:flex-start; }
+  .flujo { width:1000px; max-width:100%; background:#fff; border-radius:8px; padding:14px 16px; font-size:13px; align-self:flex-start; }
   .flujo h2 { font-size:15px; margin:0 0 4px; }
   .flujo svg { width:100%; height:auto; display:block; }
   .flujo .ley { display:flex; gap:14px; flex-wrap:wrap; color:var(--suave); font-size:12px; margin-top:6px; }
@@ -67,25 +67,39 @@
 <div class="flujo">
   <h2>Flujo de gestion · Entrega de tarjeta</h2>
   <p class="nota">Etapas (cajas) y acciones (flechas) de la configuracion de ejemplo. Al abrir una asignacion en el telefono, se resalta su etapa efectiva.</p>
-  <svg id="svgflujo" viewBox="0 0 900 470" role="img" aria-label="Flujo de etapas y acciones de Entrega de tarjeta"></svg>
+  <svg id="svgflujo" viewBox="0 0 1200 480" role="img" aria-label="Flujo de etapas y acciones de Entrega de tarjeta"></svg>
   <div class="ley"><span><i style="background:#ebf3fc;border:1px solid #0f6cbd"></i>Etapa de campo (oficial)</span><span><i style="background:#f3eefc;border:1px solid #7a46c4"></i>Etapa de back office</span><span><i style="background:#eaf6ea;border:1px solid #107c10"></i>Etapa final</span><span><i style="background:#ffd400"></i>Etapa actual</span></div>
 </div>
 <script>
 {
 // ---------- datos inventados ----------
-const etapas = { POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", EN_DEVOLUCION:"En devolucion" };
+const etapas = { POR_RECIBIR:"Por recibir", NO_RECIBIDA:"No recibida", POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", EN_DEVOLUCION:"En devolucion" };
 const asign = [
-  { n:"ASG-00000098", cli:"Cliente 0098", cif:"001019900098", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-11",
+  { n:"ASG-00000098", cli:"Cliente 0098", cif:"001019900098", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-11", t4:"5521",
     tels:["8888-0098"], dirs:["Reparto Ejemplo, casa 98"] },
-  { n:"ASG-00000103", cli:"Cliente 0103", cif:"001019900103", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-13",
+  { n:"ASG-00000103", cli:"Cliente 0103", cif:"001019900103", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-13", t4:"7713",
     tels:["8888-0103","2250-0103"], dirs:["Barrio Ejemplo, casa 3, Managua"] },
-  { n:"ASG-00000107", cli:"Cliente 0107", cif:"001019900107", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-13",
+  { n:"ASG-00000111", cli:"Cliente 0103", cif:"001019900103", tipo:"Entrega de tarjeta adicional", etapa:"POR_ENTREGAR", carga:"2026-12-16", t4:"2290",
+    tels:["8888-0103","2250-0103"], dirs:["Barrio Ejemplo, casa 3, Managua"] },
+  { n:"ASG-00000107", cli:"Cliente 0107", cif:"001019900107", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-13", t4:"3016",
     tels:["8888-0107"], dirs:["Residencial Muestra, casa 7, Managua", "Oficina Ejemplo, piso 2"] },
-  { n:"ASG-00000110", cli:"Cliente 0110", cif:"001019900110", tipo:"Entrega de tarjeta", etapa:"ENTREGADA", carga:"2026-12-11",
+  { n:"ASG-00000110", cli:"Cliente 0110", cif:"001019900110", tipo:"Entrega de tarjeta", etapa:"ENTREGADA", carga:"2026-12-11", t4:"4821",
     tels:["8888-0110"], dirs:["Colonia Prueba, casa 10"] },
+  { n:"ASG-00000115", cli:"Cliente 0115", cif:"001019900115", tipo:"Entrega de tarjeta", etapa:"POR_RECIBIR", carga:"2026-12-17", t4:"6604",
+    tels:["8888-0115"], dirs:["Barrio Muestra, casa 15"] },
+  { n:"ASG-00000116", cli:"Cliente 0116", cif:"001019900116", tipo:"Entrega de tarjeta", etapa:"POR_RECIBIR", carga:"2026-12-17", t4:"1187",
+    tels:["8888-0116"], dirs:["Reparto Prueba, casa 16"] },
+  { n:"ASG-00000117", cli:"Cliente 0117", cif:"001019900117", tipo:"Entrega de tarjeta", etapa:"POR_RECIBIR", carga:"2026-12-17", t4:"9342",
+    tels:["8888-0117"], dirs:["Colonia Ejemplo, casa 17"] },
 ];
 // "Acción disponible" para el rol OFICIAL (05 §3): destino y requisitos del JSON
 const acciones = {
+  POR_RECIBIR: [
+    { c:"CONFIRMAR_RECEPCION", e:"Confirmar recepcion", canal:"Back office", destino:"POR_ENTREGAR", bloque:true, req:[
+      { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:false } ] },
+    { c:"REPORTAR_NO_RECIBIDA", e:"Reportar no recibida", canal:"Back office", destino:"NO_RECIBIDA", req:[
+      { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:true } ] },
+  ],
   POR_ENTREGAR: [
     { c:"ENTREGAR", e:"Entregar", canal:"Presencial", destino:"ENTREGADA", req:[
       { c:"FOTO_FRENTE", t:"foto", e:"Frente de la cedula", min:1 },
@@ -136,6 +150,7 @@ function lista() {
   const q = buscar.toLowerCase();
   const abiertas = asign.filter(a => !a.cerrada);
   const pend = abiertas.filter(a => acciones[etapaEfectiva(a)]);
+  const porRecibir = abiertas.filter(a => etapaEfectiva(a) === "POR_RECIBIR");
   const proc = abiertas.filter(a => !acciones[etapaEfectiva(a)]);
   const hechas = eventos.slice().reverse();
   const tab = (k, t, n) => `<button data-f="${k}" style="flex:1;padding:8px 4px;${filtro===k?'background:var(--azul);color:#fff;border-color:var(--azul)':''}">${t}<br><b>${n}</b></button>`;
@@ -159,8 +174,26 @@ function lista() {
   return `<div class="cab"><h1 style="font-size:17px">${saludo()}</h1></div>
     <div class="cuerpo">
       <div style="display:flex;gap:6px;margin-bottom:8px">${tab("pend","Pendientes",pend.length)}${tab("proc","En proceso",proc.length)}${tab("hechas","Gestionadas",hechas.length)}</div>
+      ${porRecibir.length && filtro === "pend" ? `<div class="item" style="background:#fff4ce;border-color:#e0c060;cursor:default">
+        <b>${porRecibir.length} tarjeta(s) por confirmar recepcion</b><small>Confirme las que recibio fisicamente antes de salir a entregar.</small>
+        <button class="prim" id="irRecibir" style="margin-top:8px">Confirmar recepcion</button></div>` : ""}
       <input type="text" id="q" placeholder="Buscar por numero, CIF o nombre" value="${buscar}">
       ${cuerpo}</div>`;
+}
+function recibir() {
+  const lista = asign.filter(a => !a.cerrada && etapaEfectiva(a) === "POR_RECIBIR").sort((x, y) => x.carga.localeCompare(y.carga));
+  const grupos = [...new Set(lista.map(a => a.carga))];
+  return `<div class="cab"><button class="lnk" id="atras">← Atras</button><h1>Confirmar recepcion</h1></div>
+    <div class="cuerpo">
+      <p class="nota">Marque las tarjetas que tiene en mano, comparando los ultimos 4 digitos. Si falta alguna, abrala y use "Reportar no recibida".</p>
+      <button id="todas" style="width:100%">Seleccionar todas</button>
+      ${grupos.map(g => `<div class="lbl" style="margin-top:14px">Carga del ${fechaCorta(g)}</div>` + lista.filter(a => a.carga === g).map(a =>
+        `<label class="item" style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-r="${a.n}" style="width:22px;height:22px">
+          <span><b>Tarjeta ••${a.t4}</b> · ${a.cli}<small>${a.n} · ${a.tipo}</small></span></label>`).join("")).join("")}
+      <span class="lbl">Comentario (opcional)</span><textarea id="rcom"></textarea>
+      <div id="rmsg" class="falta"></div>
+      <button class="prim" id="rconf" style="margin-top:10px">Confirmar las seleccionadas</button>
+    </div>`;
 }
 function detalle() {
   const a = actual, et = etapaEfectiva(a), acc = acciones[et] || [];
@@ -168,7 +201,13 @@ function detalle() {
   return `<div class="cab"><button class="lnk" id="atras">← Atras</button><h1>${a.n}</h1></div>
     <div class="cuerpo">
       <b>${a.cli}</b><small class="nota"> · CIF ${a.cif}</small>
+      <span class="lbl">Tarjeta</span><b>terminada en ${a.t4}</b> <small class="nota">· ${a.tipo}</small>
       <span class="lbl">Etapa</span><span class="chip">${etapas[et]}</span>
+      ${(() => { const otras = asign.filter(o => o.cif === a.cif && o.n !== a.n && !o.cerrada);
+        return otras.length ? `<div class="item" style="background:#ebf3fc;border-color:#9cc3ea;cursor:default;margin-top:12px">
+          <b>Tambien lleva para este cliente (${otras.length})</b>
+          ${otras.map(o => `<div style="margin-top:6px"><button class="lnk" data-otra="${o.n}">Tarjeta ••${o.t4} · ${o.tipo} · ${etapas[etapaEfectiva(o)]}</button></div>`).join("")}
+          <small>Entreguelas en la misma visita.</small></div>` : ""; })()}
       <span class="lbl">Telefonos (tocar para llamar)</span>${a.tels.map(t=>`<div><button class="lnk" data-tel="${t}">📞 ${t}</button></div>`).join("")}
       <span class="lbl">Direcciones (tocar para abrir el mapa)</span>${a.dirs.map(d=>`<div><button class="lnk" data-dir="${d}">📍 ${d}</button></div>`).join("")}
       <span class="lbl">Ultimas acciones propias</span>${propios.map(e=>`<div class="nota">${e.hora} · ${e.e} · ${e.estado}</div>`).join("") || '<div class="nota">Ninguna</div>'}
@@ -180,7 +219,7 @@ function detalle() {
 function aplica(r) { return !r.cond || valores[r.cond[0]] === r.cond[1]; }
 function formulario() {
   const x = accion, a = actual;
-  const canal = x.canal === "Presencial"
+  const canal = x.canal === "Back office" ? "" : x.canal === "Presencial"
     ? `<span class="lbl">Direccion visitada</span><select id="canal"><option value="">Elegir…</option>${a.dirs.map(d=>`<option ${canalSel===d?'selected':''}>${d}</option>`).join("")}</select>`
     : `<span class="lbl">Telefono marcado</span><select id="canal"><option value="">Elegir…</option>${a.tels.map(t=>`<option ${canalSel===t?'selected':''}>${t}</option>`).join("")}</select>`;
   const reqs = x.req.filter(aplica).map(r => {
@@ -217,7 +256,7 @@ function camara(c) {
 }
 function validar() {
   const f = [];
-  if (!canalSel) f.push(accion.canal === "Presencial" ? "la direccion visitada" : "el telefono marcado");
+  if (accion.canal !== "Back office" && !canalSel) f.push(accion.canal === "Presencial" ? "la direccion visitada" : "el telefono marcado");
   for (const r of accion.req.filter(aplica)) {
     const v = (valores[r.c] || "").trim();
     if (r.t === "foto" && (fotos[r.c]||[]).length < r.min) f.push(`${r.e}: faltan ${r.min - (fotos[r.c]||[]).length} foto(s)`);
@@ -247,14 +286,19 @@ function sincronizar() {
 
 // ---------- flujo (etapas y acciones de la configuración de ejemplo) ----------
 const nodos = {
-  POR_ENTREGAR: { x:20,  y:200, t:"Por entregar", sub:"Inicial · Campo · Oficial", k:"campo" },
-  ENTREGADA:    { x:360, y:80,  t:"Entregada", sub:"Back office · Activacion", k:"bo" },
-  EN_DEVOLUCION:{ x:360, y:330, t:"En devolucion", sub:"Back office · Receptor", k:"bo" },
-  ACTIVADA:     { x:700, y:80,  t:"Activada", sub:"Final · Exitoso", k:"fin" },
-  DEVUELTA:     { x:700, y:330, t:"Devuelta", sub:"Final · No exitoso", k:"fin" },
+  POR_RECIBIR:  { x:40,  y:200, t:"Por recibir", sub:"Inicial · Campo · Oficial", k:"campo" },
+  NO_RECIBIDA:  { x:40,  y:370, t:"No recibida", sub:"Back office · Supervisor", k:"bo" },
+  POR_ENTREGAR: { x:360, y:200, t:"Por entregar", sub:"Campo · Oficial", k:"campo" },
+  ENTREGADA:    { x:680, y:80,  t:"Entregada", sub:"Back office · Activacion", k:"bo" },
+  EN_DEVOLUCION:{ x:680, y:330, t:"En devolucion", sub:"Back office · Receptor", k:"bo" },
+  ACTIVADA:     { x:1000, y:80,  t:"Activada", sub:"Final · Exitoso", k:"fin" },
+  DEVUELTA:     { x:1000, y:330, t:"Devuelta", sub:"Final · No exitoso", k:"fin" },
 };
 const W = 170, H = 62;
 const flechas = [
+  { de:"POR_RECIBIR", a:"POR_ENTREGAR", t:"Confirmar recepcion", q:"en bloque" },
+  { de:"POR_RECIBIR", a:"NO_RECIBIDA", t:"Reportar no recibida", q:"comentario" },
+  { de:"NO_RECIBIDA", a:"POR_RECIBIR", t:"Etapa corregida", q:"supervisor", rayada:true },
   { de:"POR_ENTREGAR", a:"ENTREGADA", t:"Entregar", q:"fotos, receptor" },
   { de:"POR_ENTREGAR", a:"EN_DEVOLUCION", t:"Devolver al banco", q:"motivo" },
   { de:"ENTREGADA", a:"ACTIVADA", t:"Activar tarjeta", q:"back office" },
@@ -274,10 +318,12 @@ function pintarFlujo(actualEtapa) {
   let svg = `<defs><marker id="pta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#616161"/></marker></defs>`;
   for (const f of flechas) {
     const A = nodos[f.de], B = nodos[f.a];
-    const [x1, y1] = borde(A.x, A.y, W, H, B.x + W/2, B.y + H/2);
-    const [x2, y2] = borde(B.x, B.y, W, H, A.x + W/2, A.y + H/2);
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#616161" stroke-width="1.6" marker-end="url(#pta)"/>
+    const dx = A.x === B.x ? (f.rayada ? 45 : -45) : 0;
+    let [x1, y1] = borde(A.x, A.y, W, H, B.x + W/2, B.y + H/2);
+    let [x2, y2] = borde(B.x, B.y, W, H, A.x + W/2, A.y + H/2);
+    x1 += dx; x2 += dx;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + (dx ? (f.rayada ? 22 : -22) : 0);
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#616161" stroke-width="1.6" ${f.rayada ? 'stroke-dasharray="5 4"' : ''} marker-end="url(#pta)"/>
       <rect x="${mx - 62}" y="${my - 17}" width="124" height="32" rx="4" fill="#fff"/>
       <text x="${mx}" y="${my - 3}" text-anchor="middle" font-size="12" font-weight="600" fill="#242424">${f.t}</text>
       <text x="${mx}" y="${my + 11}" text-anchor="middle" font-size="10" fill="#616161">${f.q}</text>`;
@@ -293,7 +339,7 @@ function pintarFlujo(actualEtapa) {
     svg += `<path d="M${n.x + 50},${y} C${n.x + 40},${y + d} ${n.x + 130},${y + d} ${n.x + 120},${y}" fill="none" stroke="#616161" stroke-width="1.4" marker-end="url(#pta)"/>` +
       b.t.map((t, i) => `<text x="${n.x + W/2}" y="${b.arriba ? y - 44 - (b.t.length - 1 - i) * 14 : y + 52 + i * 14}" text-anchor="middle" font-size="11" fill="#424242">${t}</text>`).join("");
   }
-  svg += `<text x="20" y="460" font-size="11" fill="#616161">Las flechas que vuelven a la misma caja son acciones que registran la gestion sin cambiar de etapa.</text>`;
+  svg += `<text x="360" y="470" font-size="11" fill="#616161">Las flechas que vuelven a la misma caja son acciones que registran la gestion sin cambiar de etapa.</text>`;
   document.querySelector("#svgflujo").innerHTML = svg;
 }
 
@@ -301,7 +347,17 @@ function pintar() {
   pintarSync();
   pintarFlujo(pantalla !== "lista" && actual ? etapaEfectiva(actual) : null);
   const p = $("#pant");
-  p.innerHTML = pantalla === "lista" ? lista() : pantalla === "detalle" ? detalle() : formulario();
+  p.innerHTML = pantalla === "lista" ? lista() : pantalla === "recibir" ? recibir() : pantalla === "detalle" ? detalle() : formulario();
+  if ($("#irRecibir")) $("#irRecibir").onclick = () => { pantalla = "recibir"; pintar(); };
+  p.querySelectorAll("[data-otra]").forEach(b => b.onclick = () => { actual = asign.find(a => a.n === b.dataset.otra); pintar(); });
+  if ($("#todas")) $("#todas").onclick = () => p.querySelectorAll("[data-r]").forEach(c => c.checked = true);
+  if ($("#rconf")) $("#rconf").onclick = () => {
+    const sel = [...p.querySelectorAll("[data-r]")].filter(c => c.checked).map(c => c.dataset.r);
+    if (!sel.length) { $("#rmsg").textContent = "Seleccione al menos una tarjeta."; return; }
+    const hora = new Date().toTimeString().slice(0,5);
+    sel.forEach(n => eventos.push({ asig:n, e:"Confirmar recepcion", destino:"POR_ENTREGAR", estado:"Pendiente", hora }));
+    pendientes += sel.length; pantalla = "lista"; pintar();
+  };
   if ($("#q")) $("#q").oninput = e => { buscar = e.target.value; pintar(); const q = $("#q"); q.focus(); q.setSelectionRange(buscar.length, buscar.length); };
   p.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filtro = b.dataset.f; pintar(); });
   p.querySelectorAll("[data-n]").forEach(d => d.onclick = () => { actual = asign.find(a => a.n === d.dataset.n); pantalla = "detalle"; pintar(); });
