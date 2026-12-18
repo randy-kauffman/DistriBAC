@@ -86,8 +86,10 @@ const accionesBO = {
                { c:"DEVOLVER_OFICIAL", e:"Devolver al oficial (requisitos no cumplidos)", rol:"ACTIVACION", bloque:false, borra:false } ],
   ACTIVADA:  [ { c:"DOCS_CM", e:"Documentos cargados en el Content Manager", rol:"DOCUMENTACION", bloque:false, borra:true } ],
   EN_DEVOLUCION: [ { c:"RECIBIR", e:"Confirmar recepcion", rol:"RECEPTOR", bloque:true, borra:false } ],
+  POR_ENTREGAR: [ { c:"ENTREGA_SIN_EVIDENCIA", e:"Registrar entrega sin evidencia (excepcion)", rol:"SUPERVISOR", bloque:false, borra:false } ],
+  NO_RECIBIDA: [ { c:"REENVIAR_OFICIAL", e:"Reenviar al oficial", rol:"SUPERVISOR", bloque:false, borra:false } ],
 };
-const misRoles = { Sup:[], BO:["ACTIVACION","DOCUMENTACION","RECEPTOR"], Adm:[], Aud:[] };
+const misRoles = { Sup:["SUPERVISOR"], BO:["ACTIVACION","DOCUMENTACION","RECEPTOR"], Adm:[], Aud:[] };
 const yo = { Sup:"supervisor", BO:"bo1", Adm:"admin", Aud:"auditor" };
 
 // ---------- menú (lo que cada rol lee, 04) ----------
@@ -181,11 +183,7 @@ function paginaRevision(a) {
         ${enCola ? `<button id="tomar">${a.tomada===yo[rol]?'Liberar':'Tomar'}</button>` : ''}</div>`
       : '<p class="gris">No hay acciones de back office para sus roles en esta etapa.</p>'}
       <div class="msg" id="msg"></div></div>` : ''}
-    ${esSup ? `<div class="tarjeta"><b>Supervisor</b>
-      <label class="campo">Corregir etapa a</label>
-      <select class="campo" id="etc">${Object.entries(etapas).map(([c,e])=>`<option value="${c}">${e}</option>`).join("")}</select>
-      <label class="campo">Comentario (obligatorio)</label><textarea id="comsup"></textarea>
-      <div class="barra"><button class="prim" id="corregir">Corregir etapa</button></div><div class="msg" id="msgsup"></div></div>` : ''}`;
+`;
   $("#volver").onclick = pintar;
   document.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => {
     const n = hist[+b.dataset.ev].evid;
@@ -194,7 +192,7 @@ function paginaRevision(a) {
       ? `<p class="gris">ObtenerEvidencia(historialid, indice 0..${n-1}) · una lectura = un Acceso · sin descarga (RF-22)</p><div class="fila">${Array.from({length:n},(_,i)=>i<2?`<div class="foto">FOTO_${i?'REVERSO':'FRENTE'}</div>`:`<div class="dato"><small>NUMERO_ID (dato sensible)</small>001-010190-0001A</div>`).join("")}</div>`
       : `<p class="msg" style="color:var(--mal)">No tiene acceso a esta evidencia (DBAC-SEG-002): la asignacion no esta en la cola de su rol.</p>`;
   });
-  document.querySelectorAll("[data-an]").forEach(b => b.onclick = () => alert("Anular: motivo del catálogo MOTIVO_ANULACION + comentario obligatorio → Patch(Anulaciones). No mueve la etapa (DD-08)."));
+  document.querySelectorAll("[data-an]").forEach(b => b.onclick = () => alert("Anular: motivo del catálogo MOTIVO_ANULACION + comentario obligatorio. Si el evento es el último que movió la etapa, Conciliar devuelve la asignación a la etapa de origen de ese evento (propuesta E-18)."));
   const accSel = () => acciones[+($("#acc")||{}).value || 0];
   const dl = () => { if ($("#dl")) $("#dl").style.display = accSel() && accSel().borra ? "" : "none"; };
   if ($("#acc")) { $("#acc").onchange = dl; dl(); }
@@ -204,11 +202,6 @@ function paginaRevision(a) {
     $("#msg").innerHTML = `<span style="color:var(--ok)">Registrado "${x.e}". La etapa se actualiza en unos minutos.</span> <span class="gris">(Historial con etapa de origen ${a.etapa}, secuencia = la mayor tuya + 1; lo aplica Conciliar)</span>`;
   };
   if ($("#tomar")) $("#tomar").onclick = () => { a.tomada = a.tomada===yo[rol] ? "" : yo[rol]; paginaRevision(a); };
-  if ($("#corregir")) $("#corregir").onclick = () => {
-    $("#msgsup").innerHTML = $("#comsup").value.trim()
-      ? `<span style="color:var(--ok)">Evento "Etapa corregida" registrado. Conciliar marca Resuelto lo anterior en revision.</span>`
-      : `<span style="color:var(--mal)">El comentario es obligatorio (HIS-003).</span>`;
-  };
 }
 
 // ---------- página Revision de asignacion, modo bloque ----------
@@ -302,6 +295,8 @@ const cfgAcciones = [
   ["DEVOLVER_OFICIAL","Devolver al oficial (requisitos no cumplidos)","ENTREGADA","REQUISITOS_NO_CUMPLIDOS","Back office",["ACTIVACION"],"No","No","No",[["COMENTARIO","Que requisitos no se cumplieron","Comentario","Si",""]]],
   ["DOCS_CM","Documentos cargados en el Content Manager","ACTIVADA","DOCUMENTADA","Back office",["DOCUMENTACION"],"No","No","Si",[["COMENTARIO","Comentario","Comentario","No",""]]],
   ["RECIBIR","Confirmar recepcion","EN_DEVOLUCION","DEVUELTA","Back office",["RECEPTOR","SUPERVISOR"],"Si","No","No",[["COMENTARIO","Comentario","Comentario","No",""]]],
+  ["ENTREGA_SIN_EVIDENCIA","Registrar entrega sin evidencia (excepcion)","POR_ENTREGAR","ENTREGADA","Back office",["SUPERVISOR"],"No","No","No",[["COMENTARIO","Por que no hay evidencia","Comentario","Si",""]]],
+  ["REENVIAR_OFICIAL","Reenviar al oficial","NO_RECIBIDA","POR_RECIBIR","Back office",["SUPERVISOR"],"No","No","No",[["COMENTARIO","Comentario","Comentario","Si",""]]],
 ];
 const etq = c => (cfgEtapas.find(e => e[0] === c) || [c, c])[1];
 const esFinal = c => (cfgEtapas.find(e => e[0] === c) || [])[4] === "Si";

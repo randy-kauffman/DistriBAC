@@ -346,7 +346,7 @@ const W = 170, H = 62;
 const flechas = [
   { de:"POR_RECIBIR", a:"POR_ENTREGAR", t:"Confirmar recepcion", q:"en bloque" },
   { de:"POR_RECIBIR", a:"NO_RECIBIDA", t:"Reportar no recibida", q:"comentario" },
-  { de:"NO_RECIBIDA", a:"POR_RECIBIR", t:"Etapa corregida", q:"supervisor", rayada:true },
+  { de:"NO_RECIBIDA", a:"POR_RECIBIR", t:"Reenviar al oficial", q:"supervisor", rayada:true },
   { de:"POR_ENTREGAR", a:"ENTREGADA", t:"Entregar", q:"fotos, receptor" },
   { de:"POR_ENTREGAR", a:"EN_DEVOLUCION", t:"Devolver al banco", q:"motivo" },
   { de:"ENTREGADA", a:"REQUISITOS_NO_CUMPLIDOS", t:"Devolver al oficial", q:"requisitos no cumplidos", lado:1 },
