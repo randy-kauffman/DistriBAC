@@ -130,6 +130,18 @@ const eventos = [   // Historial propio de los últimos 14 días (está en el pe
   { asig:"ASG-00000091", e:"Entregar", destino:"ENTREGADA", estado:"Validado", hora:"16/12 11:05" },
   { asig:"ASG-00000110", e:"Entregar", destino:"ENTREGADA", estado:"Validado", hora:"16/12 15:40" },
 ];
+const bitacoras = {   // sanic_bitacora de la Asignación (propuesta): la escribe el servidor, baja con el perfil
+  "ASG-00000112": [
+    { f:"15/12 07:40", a:"Carga del archivo", u:"Sistema", c:"" },
+    { f:"15/12 08:05", a:"Confirmar recepcion", u:"Ana (oficial)", c:"" },
+    { f:"15/12 10:32", a:"Entregar", u:"Ana (oficial)", c:"Entregada al titular", r:"Validado" },
+    { f:"15/12 14:10", a:"Devolver al oficial (requisitos no cumplidos)", u:"Maria (Activacion)", c:"La foto del reverso de la cedula esta borrosa. Repetirla.", dev:true },
+  ],
+  "ASG-00000098": [
+    { f:"11/12 07:40", a:"Carga del archivo", u:"Sistema", c:"" },
+    { f:"15/12 09:20", a:"No localizado", u:"Ana (oficial)", c:"Casa cerrada, vecino indica que regresa el viernes", r:"Validado" },
+  ],
+};
 const nombre = "Ana";   // User().FullName, primer nombre (dato de ejemplo)
 let filtro = "pend";          // Historial propios (los pendientes guardan la acción para la etapa efectiva)
 let pendientes = 0, ultimaSync = "07:02", conexion = false;
@@ -167,9 +179,9 @@ function lista() {
     cuerpo = hechas.filter(e => e.asig.toLowerCase().includes(q)).map(e => {
       const a = asign.find(x => x.n === e.asig);
       return `<div class="item" ${a ? `data-n="${a.n}"` : ''}><b>${e.asig}</b>${a ? " · " + a.cli : ""}<small>${e.e} · ${e.hora}</small>
-        <span class="chip ${e.estado==='Validado'?'':'gris'}">${e.estado === "Pendiente" ? "Sin subir" : "Subida"}</span></div>`;
+        <span class="chip ${e.estado==='Pendiente'?'gris':''}">${e.estado === "Pendiente" ? "Pendiente de envio" : "Enviada"}</span></div>`;
     }).join("") || '<p class="nota">Sin gestiones en los ultimos 14 dias.</p>';
-    cuerpo += '<p class="nota">Gestiones registradas en los ultimos 14 dias.</p>';
+    cuerpo = '<p class="nota">Acciones que usted registro en los ultimos 14 dias. "Enviada": ya llego al banco. "Pendiente de envio": esta en el telefono y se envia al sincronizar.</p>' + cuerpo;
   } else {
     const lista = (filtro === "pend" ? pend : proc).filter(a => (a.n + a.cli + a.cif).toLowerCase().includes(q))
       .sort((x, y) => x.carga.localeCompare(y.carga));
@@ -205,10 +217,15 @@ function recibir() {
 }
 function detalle() {
   const a = actual, et = etapaEfectiva(a), acc = acciones[et] || [];
-  const propios = eventos.filter(e => e.asig === a.n).slice(-3).reverse();
+  const bit = (bitacoras[a.n] || []).slice();
+  const locales = eventos.filter(e => e.asig === a.n && e.estado === "Pendiente").map(e => ({ f:e.hora, a:e.e, u:nombre + " (oficial)", c:"", local:true }));
+  const todo = bit.concat(locales).reverse();
+  const devol = bit.filter(x => x.dev).pop();
   return `<div class="cab"><button class="lnk" id="atras">← Atras</button><h1>${a.n}</h1></div>
     <div class="cuerpo">
       <b>${a.cli}</b><small class="nota"> · CIF ${a.cif}</small>
+      ${devol && et === "REQUISITOS_NO_CUMPLIDOS" ? `<div class="item" style="background:#fde7e9;border-color:#e8a1a8;cursor:default;margin-top:10px">
+        <b>Devuelta por back office</b><div style="font-size:13px;margin-top:4px">${devol.c}</div><small>${devol.f} · ${devol.u}</small></div>` : ""}
       <span class="lbl">Tarjeta</span><b>terminada en ${a.t4}</b> <small class="nota">· ${a.tipo}</small>
       <span class="lbl">Etapa</span><span class="chip">${etapas[et]}</span>
       ${(() => { const otras = asign.filter(o => o.cif === a.cif && o.n !== a.n && !o.cerrada);
@@ -218,7 +235,10 @@ function detalle() {
           <small>Entreguelas en la misma visita.</small></div>` : ""; })()}
       <span class="lbl">Telefonos (tocar para llamar)</span>${a.tels.map(t=>`<div><button class="lnk" data-tel="${t}">📞 ${t}</button></div>`).join("")}
       <span class="lbl">Direcciones (tocar para abrir el mapa)</span>${a.dirs.map(d=>`<div><button class="lnk" data-dir="${d}">📍 ${d}</button></div>`).join("")}
-      <span class="lbl">Ultimas acciones propias</span>${propios.map(e=>`<div class="nota">${e.hora} · ${e.e} · ${e.estado}</div>`).join("") || '<div class="nota">Ninguna</div>'}
+      <span class="lbl">Bitacora de la gestion</span>
+      ${todo.map(x => `<div style="border-left:3px solid ${x.dev ? 'var(--mal)' : x.local ? '#bbb' : 'var(--azul)'};padding:4px 0 6px 10px;margin:6px 0">
+        <div style="font-size:13px"><b>${x.a}</b>${x.local ? ' <span class="chip gris">Pendiente de envio</span>' : ''}</div>
+        <div class="nota">${x.f} · ${x.u}</div>${x.c ? `<div style="font-size:13px;margin-top:2px">${x.c}</div>` : ''}</div>`).join("") || '<div class="nota">Sin movimientos.</div>'}
       <span class="lbl">Acciones</span>
       ${acc.length ? acc.map((x,i)=>`<button style="width:100%;margin:4px 0" data-acc="${i}">${x.e}</button>`).join("") : '<p class="nota">No hay acciones disponibles para usted en esta etapa.</p>'}
       <div id="launch" class="nota"></div>

@@ -88,6 +88,20 @@ Hoy se asume que lo que se carga lo tiene el oficial en la mano. Se propone que 
 - **Cuándo:** al recibir físicamente el lote de tarjetas, antes de salir a ruta. Mientras no confirme, la asignación solo ofrece esas dos acciones: no puede registrar una entrega de algo que no confirmó tener.
 - **Toca:** el flujo de ejemplo de la configuración, `07` (la vista "Mi cola" del supervisor ya cubre "No recibida") y el plan de pruebas.
 
+### 4.2c Bitácora de la gestión (propuesta del 2026-12-17, pendiente de aprobación)
+
+**Problema:** el oficial no puede ver por qué le devolvieron una asignación. El comentario de back office está en un Historial **de back office**: el oficial solo lee Historial propio (`04`, `R U`) y el perfil baja solo los propios (§1). Hoy el detalle muestra solo sus últimas acciones.
+
+**Propuesta:**
+
+- Columna nueva en Asignación, `sanic_bitacora` (M(20000), JSON): una entrada por evento con fecha, acción o tipo de evento, autor (nombre y rol funcional), comentario y resultado de la validación. **Sin coordenadas, sin evidencia y sin datos sensibles.** Baja con la Asignación, que ya está en el perfil: no cambia el perfil ni los privilegios.
+- La escribe **solo `Conciliar`** (cuenta de servicio): una prioridad nueva agrega a la bitácora cada Historial que todavía no está (marca nueva `sanic_enbitacora` en Historial), en el orden de §6 Lógica F. La carga agrega la entrada inicial. La protección (`03` §6.2) suma `bitacora` a las columnas de Asignación que solo escribe la cuenta de servicio, y `enbitacora` a las de Historial que puede escribir.
+- Si la bitácora se acerca al límite, se descartan las entradas más viejas salvo la primera.
+- **En la app**, el detalle muestra la bitácora completa, de la más nueva a la más vieja, más los eventos propios que todavía no se enviaron ("Pendiente de envío"). Si la etapa es "Requisitos no cumplidos", arriba aparece un recuadro **"Devuelta por back office"** con el comentario, la fecha y quién la devolvió.
+- **Demora:** una entrada aparece en el teléfono después de que `Conciliar` la procesa (hasta 5 minutos) y de la sincronización siguiente.
+- **Toca documentos aprobados:** `02` (dos columnas), `03` §5 y §6.2, y `10` cuando exista.
+- **"Gestionadas"** son las acciones que el oficial registró en los últimos 14 días. Cada una dice **"Enviada"** (ya llegó al banco) o **"Pendiente de envío"** (está en el teléfono). Antes decía "Subida", que no se entendía.
+
 ### 4.3 Ejecutar acción
 
 Lo que muestra:
