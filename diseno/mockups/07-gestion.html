@@ -49,7 +49,7 @@
   <label>Ver como
     <select id="rol">
       <option value="Sup">Supervisor</option>
-      <option value="BO">Back office (ACTIVACION, RECEPTOR)</option>
+      <option value="BO">Back office (ACTIVACION, DOCUMENTACION, RECEPTOR)</option>
       <option value="Adm">Administrador funcional</option>
       <option value="Aud">Auditoria</option>
     </select>
@@ -62,10 +62,11 @@
 </main>
 <script>
 // ---------- datos inventados ----------
-const etapas = { POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", ACTIVADA:"Activada", EN_DEVOLUCION:"En devolucion", DEVUELTA:"Devuelta" };
+const etapas = { POR_RECIBIR:"Por recibir", POR_ENTREGAR:"Por entregar", FOTOS_RECHAZADAS:"Fotos rechazadas", ENTREGADA:"Entregada", ACTIVADA:"Activada", DOCUMENTADA:"Documentada", EN_DEVOLUCION:"En devolucion", DEVUELTA:"Devuelta" };
 const asign = [
   { n:"ASG-00000101", cli:"Cliente 0101", etapa:"ENTREGADA", rolcola:"ACTIVACION", prop:"oficial3", tomada:"", desde:6.5, t4:"4821" },
   { n:"ASG-00000102", cli:"Cliente 0102", etapa:"ENTREGADA", rolcola:"ACTIVACION", prop:"oficial7", tomada:"bo1", desde:1.2, t4:"1190" },
+  { n:"ASG-00000108", cli:"Cliente 0108", etapa:"ACTIVADA", rolcola:"DOCUMENTACION", prop:"oficial5", tomada:"", desde:2.5, t4:"6120" },
   { n:"ASG-00000103", cli:"Cliente 0103", etapa:"POR_ENTREGAR", rolcola:"", prop:"oficial3", tomada:"", desde:20, t4:"7713" },
   { n:"ASG-00000104", cli:"Cliente 0104", etapa:"EN_DEVOLUCION", rolcola:"RECEPTOR", prop:"oficial2", tomada:"", desde:30, t4:"0055" },
   { n:"ASG-00000105", cli:"Cliente 0105", etapa:"EN_DEVOLUCION", rolcola:"RECEPTOR", prop:"oficial2", tomada:"", desde:26, t4:"3301" },
@@ -82,11 +83,11 @@ const historial = {
 };
 const accionesBO = {
   ENTREGADA: [ { c:"ACTIVAR", e:"Activar tarjeta", rol:"ACTIVACION", bloque:false, borra:false },
-               { c:"DOCS_CM", e:"Documentos cargados en el Content Manager", rol:"ACTIVACION", bloque:false, borra:true },
-               { c:"CON_FOTO", e:"Reentregar con foto", rol:"ACTIVACION", bloque:false, foto:true } ],
+               { c:"DEVOLVER_OFICIAL", e:"Devolver al oficial (fotos con problemas)", rol:"ACTIVACION", bloque:false, borra:false } ],
+  ACTIVADA:  [ { c:"DOCS_CM", e:"Documentos cargados en el Content Manager", rol:"DOCUMENTACION", bloque:false, borra:true } ],
   EN_DEVOLUCION: [ { c:"RECIBIR", e:"Confirmar recepcion", rol:"RECEPTOR", bloque:true, borra:false } ],
 };
-const misRoles = { Sup:[], BO:["ACTIVACION","RECEPTOR"], Adm:[], Aud:[] };
+const misRoles = { Sup:[], BO:["ACTIVACION","DOCUMENTACION","RECEPTOR"], Adm:[], Aud:[] };
 const yo = { Sup:"supervisor", BO:"bo1", Adm:"admin", Aud:"auditor" };
 
 // ---------- menú (lo que cada rol lee, 04) ----------

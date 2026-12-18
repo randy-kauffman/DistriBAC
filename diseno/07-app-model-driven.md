@@ -210,7 +210,7 @@ El id lo pone la plataforma: en línea no hay reintento de sincronización que p
 | Cargar archivo | Sup | Operación › Cargar archivo › elegir › Procesar |
 | Ver o bajar el reporte de un lote | Sup | Lotes › fila › Ver reporte › Descargar reporte |
 | Asignar o reasignar (una o varias) | Sup | Asignaciones › seleccionar › **Asignar** nativo |
-| Acción de back office (Activar, Documentos cargados) | BO | Mi cola › fila › Revisar › acción › requisitos › Registrar |
+| Acción de back office, en este orden (flujo de ejemplo, 2026-12-17): **Activar tarjeta** o **Devolver al oficial** por fotos con problemas (rol Activación, etapa Entregada); después **Documentos cargados** con deep link (rol Documentación, etapa Activada) | BO | Mi cola › fila › Revisar › acción › requisitos › Registrar |
 | Tomar · Liberar | BO | Mi cola › Revisar › Tomar · Liberar |
 | Confirmar recepción en bloque (RF-21) | BO receptor | Back office › Confirmar en bloque › tipo, etapa, acción › casillas › comentario › Confirmar |
 | Resolver un evento en revisión (RF-25) | Sup | Historial › Para revision › Asignación › Revisar › Corregir etapa |
