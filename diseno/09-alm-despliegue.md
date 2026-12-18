@@ -47,7 +47,7 @@ Dos modos: **Verificar** (solo lee; el default) y **Aplicar** (escribe lo que fa
 
 | Qué | Aplicar | Verificar (falta y sobra) |
 |---|---|---|
-| Variables de entorno (§3) | Escribe el valor actual de las que el archivo declara | Las 12 con valor válido; ninguna `sanic_dbac_ev_*` sin declarar |
+| Variables de entorno (§3) | Escribe el valor actual de las que el archivo declara | Las 11 con valor válido; ninguna `sanic_dbac_ev_*` sin declarar |
 | Configuración de Entrega de tarjeta (DC-07) | Carga las filas por clave de negocio y llama a `PublicarConfiguracion` | Versión publicada igual a la del archivo |
 | Secreto del HMAC (D-27) | Si no hay fila vigente, la crea con un valor de `crypto.getRandomValues`, que **no se muestra ni se guarda en ningún otro lado**, sin copia de respaldo (E-16) | Exactamente **una** fila vigente, **contada sin leer el valor** |
 | Roles por usuario (E-14) | Asocia los roles a los usuarios que lista el archivo | Cada usuario con sus roles y ningún usuario con un rol de DistriBAC que el archivo no lista |
@@ -69,7 +69,6 @@ Las de valor común llevan **valor por defecto** en la solución; las propias de
 | `sanic_dbac_ev_plazoevidenciaminutos` | Número | 120 | | `Conciliar` |
 | `sanic_dbac_ev_retencionfiladias` | Número | 30 | | `Conciliar` |
 | `sanic_dbac_ev_cuentaservicio` | Texto | — | Object ID de Entra de la cuenta de servicio | La protección, `ProcesarFilas`, `ObtenerEvidencia` (E-06) |
-| `sanic_dbac_ev_condicion4activa` | Sí/No | No | Sí cuando Auditoría Interna firme C-05 | `ObtenerEvidencia` (D-12) |
 | `sanic_dbac_ev_umbralalertahoras` | Número | 4 | | F2 |
 | `sanic_dbac_ev_diasavisofotos` | Número | 10 (I10) | | F2 |
 | `sanic_dbac_ev_diasmaximofotos` | Número | 15 (I10) | | F2 |

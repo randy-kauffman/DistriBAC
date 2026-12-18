@@ -14,7 +14,7 @@ Diccionario en `02` (aprobado). Excepciones a la definición en `00`: este docum
 | DC-04 | **Elevación (§6 Seguridad).** Solo eleva lo que este documento marca como elevado, y siempre **después** de verificar al invocador. El invocador se captura antes de elevar y se escribe explícito donde haga falta (E-06): bajo SYSTEM, `UserId` e `InitiatingUserId` valen SYSTEM |
 | DC-05 | **Lo que sobra.** Un parámetro de entrada que no está en el contrato no existe para la API. Un JSON de entrada con una clave desconocida se rechaza con `DBAC-GEN-002` |
 | DC-06 | **Presupuesto de tiempo.** Toda API que recorre filas corta a los **90 segundos** de reloj y devuelve lo que falta (BP-PP-053). La operación completa tiene 2 minutos |
-| DC-07 | **Parámetros por variable de entorno.** Las APIs leen umbrales de las variables de entorno de `09` §3, nunca de una constante: tamaño de lote (50), máximo de filas (2.000), máximo de bytes del archivo (5 MB, medido en S-A06), plazo de evidencias (120 min), retención de Fila de carga (30 días), cuenta de servicio, condición 4 activa. La cuenta de servicio llega como Object ID de Entra y se resuelve a `systemuserid` en cada ejecución: si no corresponde a exactamente un usuario activo, `DBAC-CFG-001`; si una variable falta, no tiene valor o el valor no es válido, `DBAC-CFG-002` |
+| DC-07 | **Parámetros por variable de entorno.** Las APIs leen umbrales de las variables de entorno de `09` §3, nunca de una constante: tamaño de lote (50), máximo de filas (2.000), máximo de bytes del archivo (5 MB, medido en S-A06), plazo de evidencias (120 min), retención de Fila de carga (30 días), cuenta de servicio. La cuenta de servicio llega como Object ID de Entra y se resuelve a `systemuserid` en cada ejecución: si no corresponde a exactamente un usuario activo, `DBAC-CFG-001`; si una variable falta, no tiene valor o el valor no es válido, `DBAC-CFG-002` |
 
 ## 1. `ProcesarArchivo`
 
@@ -176,7 +176,7 @@ Todo corre en la misma transacción: si falla, queda la versión anterior.
    1. El propietario del historial es el invocador.
    2. El invocador tiene `prvCreatesanic_dbac_tbl_anulacion` (solo Supervisor). Con un solo supervisor y alcance Organización, eso alcanza (E-14).
    3. El invocador tiene `prvWritesanic_dbac_tbl_acciondisponible` (solo Administrador).
-   4. La variable "condición 4 activa" vale Sí **y** el invocador tiene una fila activa de Usuario por rol con el rol de cola de la asignación.
+   4. El invocador tiene una fila activa de Usuario por rol con el rol de cola de la asignación. Siempre activa, sin variable de entorno (E-17).
 4. Estado Borrada → `EVI-002`, con registro de acceso igual: se intentó ver.
 5. Crea el Acceso a evidencia, elevado, con `accedidopor = invocador`, la condición, la fecha y `ownerid` = la cuenta de servicio, explícito (E-06).
 6. Lee la imagen completa por bloques (`InitializeFileBlocksDownload` y `DownloadBlock`, como el spike) y la devuelve.

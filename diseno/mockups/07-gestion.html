@@ -188,10 +188,10 @@ function paginaRevision(a) {
   $("#volver").onclick = pintar;
   document.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => {
     const n = hist[+b.dataset.ev].evid;
-    const puede = rol === "Sup" || rol === "Adm";
+    const puede = rol === "Sup" || rol === "Adm" || enCola;
     $("#evid").innerHTML = puede
       ? `<p class="gris">ObtenerEvidencia(historialid, indice 0..${n-1}) · una lectura = un Acceso · sin descarga (RF-22)</p><div class="fila">${Array.from({length:n},(_,i)=>i<2?`<div class="foto">FOTO_${i?'REVERSO':'FRENTE'}</div>`:`<div class="dato"><small>NUMERO_ID (dato sensible)</small>001-010190-0001A</div>`).join("")}</div>`
-      : `<p class="msg" style="color:var(--mal)">No tiene acceso a esta evidencia (DBAC-SEG-002). Back office la ve cuando la condicion 4 este activa (C-05).</p>`;
+      : `<p class="msg" style="color:var(--mal)">No tiene acceso a esta evidencia (DBAC-SEG-002): la asignacion no esta en la cola de su rol.</p>`;
   });
   document.querySelectorAll("[data-an]").forEach(b => b.onclick = () => alert("Anular: motivo del catálogo MOTIVO_ANULACION + comentario obligatorio → Patch(Anulaciones). No mueve la etapa (DD-08)."));
   const accSel = () => acciones[+($("#acc")||{}).value || 0];

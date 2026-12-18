@@ -215,7 +215,7 @@ El id lo pone la plataforma: en línea no hay reintento de sincronización que p
 | Confirmar recepción en bloque (RF-21) | BO receptor | Back office › Confirmar en bloque › tipo, etapa, acción › casillas › comentario › Confirmar |
 | Resolver un evento en revisión (RF-25) | Sup | Historial › Para revision › Asignación › Revisar › Corregir etapa |
 | Anular un evento (RF-14) | Sup | Asignación › Revisar › evento › Anular |
-| Ver la evidencia (RF-22, RNF-07) | Sup, BO (con condición 4), Adm | Revisar › evento › Ver evidencia |
+| Ver la evidencia (RF-22, RNF-07) | Sup, BO (con el rol de cola de la asignación, E-17), Adm | Revisar › evento › Ver evidencia |
 | Publicar la configuración | Adm | Configuración › Tipos › Publicar configuracion |
 | Ver vencidas (RF-24) | BO, Sup | Asignaciones › vista Vencidas, o el enlace del aviso de Teams |
 
