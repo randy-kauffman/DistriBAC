@@ -62,7 +62,7 @@
 </main>
 <script>
 // ---------- datos inventados ----------
-const etapas = { POR_RECIBIR:"Por recibir", POR_ENTREGAR:"Por entregar", FOTOS_RECHAZADAS:"Fotos rechazadas", ENTREGADA:"Entregada", ACTIVADA:"Activada", DOCUMENTADA:"Documentada", EN_DEVOLUCION:"En devolucion", DEVUELTA:"Devuelta" };
+const etapas = { POR_RECIBIR:"Por recibir", POR_ENTREGAR:"Por entregar", REQUISITOS_NO_CUMPLIDOS:"Requisitos no cumplidos", ENTREGADA:"Entregada", ACTIVADA:"Activada", DOCUMENTADA:"Documentada", EN_DEVOLUCION:"En devolucion", DEVUELTA:"Devuelta" };
 const asign = [
   { n:"ASG-00000101", cli:"Cliente 0101", etapa:"ENTREGADA", rolcola:"ACTIVACION", prop:"oficial3", tomada:"", desde:6.5, t4:"4821" },
   { n:"ASG-00000102", cli:"Cliente 0102", etapa:"ENTREGADA", rolcola:"ACTIVACION", prop:"oficial7", tomada:"bo1", desde:1.2, t4:"1190" },
@@ -83,7 +83,7 @@ const historial = {
 };
 const accionesBO = {
   ENTREGADA: [ { c:"ACTIVAR", e:"Activar tarjeta", rol:"ACTIVACION", bloque:false, borra:false },
-               { c:"DEVOLVER_OFICIAL", e:"Devolver al oficial (fotos con problemas)", rol:"ACTIVACION", bloque:false, borra:false } ],
+               { c:"DEVOLVER_OFICIAL", e:"Devolver al oficial (requisitos no cumplidos)", rol:"ACTIVACION", bloque:false, borra:false } ],
   ACTIVADA:  [ { c:"DOCS_CM", e:"Documentos cargados en el Content Manager", rol:"DOCUMENTACION", bloque:false, borra:true } ],
   EN_DEVOLUCION: [ { c:"RECIBIR", e:"Confirmar recepcion", rol:"RECEPTOR", bloque:true, borra:false } ],
 };

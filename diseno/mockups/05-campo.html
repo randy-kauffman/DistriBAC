@@ -73,7 +73,7 @@
 <script>
 {
 // ---------- datos inventados ----------
-const etapas = { FOTOS_RECHAZADAS:"Fotos rechazadas", POR_RECIBIR:"Por recibir", NO_RECIBIDA:"No recibida", POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", EN_DEVOLUCION:"En devolucion" };
+const etapas = { REQUISITOS_NO_CUMPLIDOS:"Requisitos no cumplidos", POR_RECIBIR:"Por recibir", NO_RECIBIDA:"No recibida", POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", EN_DEVOLUCION:"En devolucion" };
 const asign = [
   { n:"ASG-00000098", cli:"Cliente 0098", cif:"001019900098", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-11", t4:"5521",
     tels:["8888-0098"], dirs:["Reparto Ejemplo, casa 98"] },
@@ -85,7 +85,7 @@ const asign = [
     tels:["8888-0107"], dirs:["Residencial Muestra, casa 7, Managua", "Oficina Ejemplo, piso 2"] },
   { n:"ASG-00000110", cli:"Cliente 0110", cif:"001019900110", tipo:"Entrega de tarjeta", etapa:"ENTREGADA", carga:"2026-12-11", t4:"4821",
     tels:["8888-0110"], dirs:["Colonia Prueba, casa 10"] },
-  { n:"ASG-00000112", cli:"Cliente 0112", cif:"001019900112", tipo:"Entrega de tarjeta", etapa:"FOTOS_RECHAZADAS", carga:"2026-12-15", t4:"4470",
+  { n:"ASG-00000112", cli:"Cliente 0112", cif:"001019900112", tipo:"Entrega de tarjeta", etapa:"REQUISITOS_NO_CUMPLIDOS", carga:"2026-12-15", t4:"4470",
     tels:["8888-0112"], dirs:["Barrio Prueba, casa 12"] },
   { n:"ASG-00000115", cli:"Cliente 0115", cif:"001019900115", tipo:"Entrega de tarjeta", etapa:"POR_RECIBIR", carga:"2026-12-17", t4:"6604",
     tels:["8888-0115"], dirs:["Barrio Muestra, casa 15"] },
@@ -102,8 +102,8 @@ const acciones = {
     { c:"REPORTAR_NO_RECIBIDA", e:"Reportar no recibida", canal:"Back office", destino:"NO_RECIBIDA", req:[
       { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:true } ] },
   ],
-  FOTOS_RECHAZADAS: [
-    { c:"REENVIAR_FOTOS", e:"Reenviar fotos", canal:"Presencial", destino:"ENTREGADA", req:[
+  REQUISITOS_NO_CUMPLIDOS: [
+    { c:"COMPLETAR_REQUISITOS", e:"Completar requisitos", canal:"Presencial", destino:"ENTREGADA", req:[
       { c:"FOTO_FRENTE", t:"foto", e:"Frente de la cedula", min:1 },
       { c:"FOTO_REVERSO", t:"foto", e:"Reverso de la cedula", min:1 },
       { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:false } ] },
@@ -297,7 +297,7 @@ const nodos = {
   POR_RECIBIR:  { x:40,   y:240, t:"Por recibir", sub:"Inicial · Campo · Oficial", k:"campo" },
   NO_RECIBIDA:  { x:40,   y:410, t:"No recibida", sub:"Back office · Supervisor", k:"bo" },
   POR_ENTREGAR: { x:360,  y:240, t:"Por entregar", sub:"Campo · Oficial", k:"campo" },
-  FOTOS_RECHAZADAS: { x:360, y:40, t:"Fotos rechazadas", sub:"Campo · Oficial", k:"campo" },
+  REQUISITOS_NO_CUMPLIDOS: { x:360, y:40, t:"Requisitos no cumplidos", sub:"Campo · Oficial", k:"campo" },
   ENTREGADA:    { x:680,  y:120, t:"Entregada", sub:"Back office · Activacion", k:"bo" },
   ACTIVADA:     { x:1000, y:120, t:"Activada", sub:"Back office · Documentacion", k:"bo" },
   DOCUMENTADA:  { x:1320, y:120, t:"Documentada", sub:"Final · Exitoso", k:"fin" },
@@ -311,10 +311,10 @@ const flechas = [
   { de:"NO_RECIBIDA", a:"POR_RECIBIR", t:"Etapa corregida", q:"supervisor", rayada:true },
   { de:"POR_ENTREGAR", a:"ENTREGADA", t:"Entregar", q:"fotos, receptor" },
   { de:"POR_ENTREGAR", a:"EN_DEVOLUCION", t:"Devolver al banco", q:"motivo" },
-  { de:"ENTREGADA", a:"FOTOS_RECHAZADAS", t:"Devolver al oficial", q:"fotos con problemas", lado:1 },
-  { de:"FOTOS_RECHAZADAS", a:"ENTREGADA", t:"Reenviar fotos", q:"fotos nuevas", lado:1 },
+  { de:"ENTREGADA", a:"REQUISITOS_NO_CUMPLIDOS", t:"Devolver al oficial", q:"requisitos no cumplidos", lado:1 },
+  { de:"REQUISITOS_NO_CUMPLIDOS", a:"ENTREGADA", t:"Completar requisitos", q:"lo indicado por back office", lado:1 },
   { de:"ENTREGADA", a:"ACTIVADA", t:"Activar tarjeta", q:"en NIC400B" },
-  { de:"ACTIVADA", a:"DOCUMENTADA", t:"Documentos cargados", q:"deep link · borra fotos" },
+  { de:"ACTIVADA", a:"DOCUMENTADA", t:"Documentos cargados", q:"deep link · borra evidencia" },
   { de:"EN_DEVOLUCION", a:"DEVUELTA", t:"Confirmar recepcion", q:"en bloque" },
 ];
 const bucles = [
