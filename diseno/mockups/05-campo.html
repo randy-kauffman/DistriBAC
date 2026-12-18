@@ -64,11 +64,13 @@
 // ---------- datos inventados ----------
 const etapas = { POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", EN_DEVOLUCION:"En devolucion" };
 const asign = [
-  { n:"ASG-00000103", cli:"Cliente 0103", cif:"001019900103", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR",
+  { n:"ASG-00000098", cli:"Cliente 0098", cif:"001019900098", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-11",
+    tels:["8888-0098"], dirs:["Reparto Ejemplo, casa 98"] },
+  { n:"ASG-00000103", cli:"Cliente 0103", cif:"001019900103", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-13",
     tels:["8888-0103","2250-0103"], dirs:["Barrio Ejemplo, casa 3, Managua"] },
-  { n:"ASG-00000107", cli:"Cliente 0107", cif:"001019900107", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR",
+  { n:"ASG-00000107", cli:"Cliente 0107", cif:"001019900107", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-13",
     tels:["8888-0107"], dirs:["Residencial Muestra, casa 7, Managua", "Oficina Ejemplo, piso 2"] },
-  { n:"ASG-00000110", cli:"Cliente 0110", cif:"001019900110", tipo:"Entrega de tarjeta", etapa:"ENTREGADA",
+  { n:"ASG-00000110", cli:"Cliente 0110", cif:"001019900110", tipo:"Entrega de tarjeta", etapa:"ENTREGADA", carga:"2026-12-11",
     tels:["8888-0110"], dirs:["Colonia Prueba, casa 10"] },
 ];
 // "Acción disponible" para el rol OFICIAL (05 §3): destino y requisitos del JSON
@@ -90,7 +92,13 @@ const acciones = {
       { c:"COMENTARIO", t:"comentario", e:"Comentario", ob:true } ] },
   ],
 };
-const eventos = [];          // Historial propios (los pendientes guardan la acción para la etapa efectiva)
+const eventos = [   // Historial propio de los últimos 14 días (está en el perfil)
+  { asig:"ASG-00000098", e:"No localizado", destino:"POR_ENTREGAR", estado:"Validado", hora:"15/12 09:20" },
+  { asig:"ASG-00000091", e:"Entregar", destino:"ENTREGADA", estado:"Validado", hora:"16/12 11:05" },
+  { asig:"ASG-00000110", e:"Entregar", destino:"ENTREGADA", estado:"Validado", hora:"16/12 15:40" },
+];
+const nombre = "Ana";   // User().FullName, primer nombre (dato de ejemplo)
+let filtro = "pend";          // Historial propios (los pendientes guardan la acción para la etapa efectiva)
 let pendientes = 0, ultimaSync = "07:02", conexion = false;
 let pantalla = "lista", actual = null, accion = null, valores = {}, fotos = {}, canalSel = "", buscar = "";
 const $ = s => document.querySelector(s);
@@ -108,13 +116,40 @@ function pintarSync() {
   $("#red").textContent = conexion ? "Con conexion" : "Sin conexion";
 }
 
+function saludo() {
+  const h = new Date().getHours();
+  return (h < 12 ? "Buenos dias" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", " + nombre;
+}
+function fechaCorta(iso) { const [y,m,d] = iso.split("-"); return d + "/" + m; }
 function lista() {
   const q = buscar.toLowerCase();
-  const filas = asign.filter(a => !a.cerrada && (a.n + a.cli + a.cif).toLowerCase().includes(q));
-  return `<div class="cab"><h1>Mis asignaciones</h1></div>
-    <div class="cuerpo"><input type="text" id="q" placeholder="Buscar por numero, CIF o nombre" value="${buscar}">
-    ${filas.map(a => `<div class="item" data-n="${a.n}"><b>${a.n}</b> · ${a.cli}<small>${a.tipo}</small>
-      <span class="chip ${acciones[etapaEfectiva(a)] ? '' : 'gris'}">${etapas[etapaEfectiva(a)]}</span></div>`).join("") || '<p class="nota">Sin asignaciones abiertas.</p>'}</div>`;
+  const abiertas = asign.filter(a => !a.cerrada);
+  const pend = abiertas.filter(a => acciones[etapaEfectiva(a)]);
+  const proc = abiertas.filter(a => !acciones[etapaEfectiva(a)]);
+  const hechas = eventos.slice().reverse();
+  const tab = (k, t, n) => `<button data-f="${k}" style="flex:1;padding:8px 4px;${filtro===k?'background:var(--azul);color:#fff;border-color:var(--azul)':''}">${t}<br><b>${n}</b></button>`;
+  let cuerpo = "";
+  if (filtro === "hechas") {
+    cuerpo = hechas.filter(e => e.asig.toLowerCase().includes(q)).map(e => {
+      const a = asign.find(x => x.n === e.asig);
+      return `<div class="item" ${a ? `data-n="${a.n}"` : ''}><b>${e.asig}</b>${a ? " · " + a.cli : ""}<small>${e.e} · ${e.hora}</small>
+        <span class="chip ${e.estado==='Validado'?'':'gris'}">${e.estado === "Pendiente" ? "Sin subir" : "Subida"}</span></div>`;
+    }).join("") || '<p class="nota">Nada en los ultimos 14 dias.</p>';
+    cuerpo += '<p class="nota">Lo que registraste en los ultimos 14 dias (Historial propio del perfil).</p>';
+  } else {
+    const lista = (filtro === "pend" ? pend : proc).filter(a => (a.n + a.cli + a.cif).toLowerCase().includes(q))
+      .sort((x, y) => x.carga.localeCompare(y.carga));
+    const grupos = [...new Set(lista.map(a => a.carga))];
+    cuerpo = grupos.map(g => `<div class="lbl" style="margin-top:14px">Carga del ${fechaCorta(g)} · ${lista.filter(a=>a.carga===g).length}</div>` +
+      lista.filter(a => a.carga === g).map(a => `<div class="item" data-n="${a.n}"><b>${a.n}</b> · ${a.cli}<small>${a.tipo}</small>
+        <span class="chip ${filtro==='pend' ? '' : 'gris'}">${etapas[etapaEfectiva(a)]}</span></div>`).join("")).join("")
+      || `<p class="nota">${filtro === "pend" ? "No te falta nada. ¡Buen trabajo!" : "Nada en proceso."}</p>`;
+  }
+  return `<div class="cab"><h1 style="font-size:17px">${saludo()}</h1></div>
+    <div class="cuerpo">
+      <div style="display:flex;gap:6px;margin-bottom:8px">${tab("pend","Me faltan",pend.length)}${tab("proc","En proceso",proc.length)}${tab("hechas","Lo que hice",hechas.length)}</div>
+      <input type="text" id="q" placeholder="Buscar por numero, CIF o nombre" value="${buscar}">
+      ${cuerpo}</div>`;
 }
 function detalle() {
   const a = actual, et = etapaEfectiva(a), acc = acciones[et] || [];
@@ -204,6 +239,7 @@ function pintar() {
   const p = $("#pant");
   p.innerHTML = pantalla === "lista" ? lista() : pantalla === "detalle" ? detalle() : formulario();
   if ($("#q")) $("#q").oninput = e => { buscar = e.target.value; pintar(); const q = $("#q"); q.focus(); q.setSelectionRange(buscar.length, buscar.length); };
+  p.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filtro = b.dataset.f; pintar(); });
   p.querySelectorAll("[data-n]").forEach(d => d.onclick = () => { actual = asign.find(a => a.n === d.dataset.n); pantalla = "detalle"; pintar(); });
   if ($("#atras")) $("#atras").onclick = () => { pantalla = pantalla === "accion" ? "detalle" : "lista"; pintar(); };
   p.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => { accion = (acciones[etapaEfectiva(actual)])[+b.dataset.acc]; valores = {}; fotos = {}; canalSel = ""; pantalla = "accion"; pintar(); });
