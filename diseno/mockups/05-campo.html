@@ -48,7 +48,7 @@
   <div class="estado"><span>Power Apps Mobile · Android</span><span id="red">Sin conexion</span></div>
   <div id="sync" class="sync"></div>
   <div id="pant" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
-  <div class="aviso">Mantené la app abierta y la pantalla encendida para sincronizar.</div>
+  <div class="aviso">Mantenga la aplicacion abierta y la pantalla encendida para sincronizar.</div>
 </div>
 <div class="panel">
   <h2>Mockup de la app de campo (05)</h2>
@@ -134,8 +134,8 @@ function lista() {
       const a = asign.find(x => x.n === e.asig);
       return `<div class="item" ${a ? `data-n="${a.n}"` : ''}><b>${e.asig}</b>${a ? " · " + a.cli : ""}<small>${e.e} · ${e.hora}</small>
         <span class="chip ${e.estado==='Validado'?'':'gris'}">${e.estado === "Pendiente" ? "Sin subir" : "Subida"}</span></div>`;
-    }).join("") || '<p class="nota">Nada en los ultimos 14 dias.</p>';
-    cuerpo += '<p class="nota">Lo que registraste en los ultimos 14 dias (Historial propio del perfil).</p>';
+    }).join("") || '<p class="nota">Sin gestiones en los ultimos 14 dias.</p>';
+    cuerpo += '<p class="nota">Gestiones registradas en los ultimos 14 dias.</p>';
   } else {
     const lista = (filtro === "pend" ? pend : proc).filter(a => (a.n + a.cli + a.cif).toLowerCase().includes(q))
       .sort((x, y) => x.carga.localeCompare(y.carga));
@@ -143,11 +143,11 @@ function lista() {
     cuerpo = grupos.map(g => `<div class="lbl" style="margin-top:14px">Carga del ${fechaCorta(g)} · ${lista.filter(a=>a.carga===g).length}</div>` +
       lista.filter(a => a.carga === g).map(a => `<div class="item" data-n="${a.n}"><b>${a.n}</b> · ${a.cli}<small>${a.tipo}</small>
         <span class="chip ${filtro==='pend' ? '' : 'gris'}">${etapas[etapaEfectiva(a)]}</span></div>`).join("")).join("")
-      || `<p class="nota">${filtro === "pend" ? "No te falta nada. ¡Buen trabajo!" : "Nada en proceso."}</p>`;
+      || `<p class="nota">${filtro === "pend" ? "No tiene asignaciones pendientes." : "No hay asignaciones en proceso."}</p>`;
   }
   return `<div class="cab"><h1 style="font-size:17px">${saludo()}</h1></div>
     <div class="cuerpo">
-      <div style="display:flex;gap:6px;margin-bottom:8px">${tab("pend","Me faltan",pend.length)}${tab("proc","En proceso",proc.length)}${tab("hechas","Lo que hice",hechas.length)}</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">${tab("pend","Pendientes",pend.length)}${tab("proc","En proceso",proc.length)}${tab("hechas","Gestionadas",hechas.length)}</div>
       <input type="text" id="q" placeholder="Buscar por numero, CIF o nombre" value="${buscar}">
       ${cuerpo}</div>`;
 }
@@ -162,7 +162,7 @@ function detalle() {
       <span class="lbl">Direcciones (tocar para abrir el mapa)</span>${a.dirs.map(d=>`<div><button class="lnk" data-dir="${d}">📍 ${d}</button></div>`).join("")}
       <span class="lbl">Ultimas acciones propias</span>${propios.map(e=>`<div class="nota">${e.hora} · ${e.e} · ${e.estado}</div>`).join("") || '<div class="nota">Ninguna</div>'}
       <span class="lbl">Acciones</span>
-      ${acc.length ? acc.map((x,i)=>`<button style="width:100%;margin:4px 0" data-acc="${i}">${x.e}</button>`).join("") : '<p class="nota">Sin acciones para usted en esta etapa.</p>'}
+      ${acc.length ? acc.map((x,i)=>`<button style="width:100%;margin:4px 0" data-acc="${i}">${x.e}</button>`).join("") : '<p class="nota">No hay acciones disponibles para usted en esta etapa.</p>'}
       <div id="launch" class="nota"></div>
     </div>`;
 }
@@ -194,7 +194,7 @@ function camara(c) {
   let tomada = false;
   const dibujar = () => {
     div.innerHTML = `<div style="padding:12px 14px"><b>${r.e}</b><div class="nota" style="color:#ccc">${(fotos[c]||[]).length} de minimo ${r.min} · 640 × 480 · no se guarda en la galeria</div></div>
-      <div class="visor"><div class="marco">${tomada ? "Foto tomada" : "Encuadrá el documento<br>dentro del marco"}</div></div>
+      <div class="visor"><div class="marco">${tomada ? "Foto tomada" : "Encuadre el documento<br>dentro del marco"}</div></div>
       <div class="bar">${tomada ? '<button id="rep">Repetir</button><button class="prim" id="ace">Aceptar</button>' : '<button id="can">Cancelar</button><button class="prim" id="tom">Tomar</button>'}</div>`;
     const b = id => div.querySelector(id);
     if (b("#tom")) b("#tom").onclick = () => { tomada = true; dibujar(); };

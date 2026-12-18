@@ -62,10 +62,10 @@ Si el destino es una etapa final, la asignación sale de la lista de abiertas en
 
 - Saludo según la hora con el primer nombre del usuario: "Buenos dias, Ana" (`User().FullName`, disponible sin conexión).
 - Tres pestañas con su cantidad:
-  - **Me faltan**: abiertas con al menos una acción disponible para el oficial en su etapa efectiva (§3).
+  - **Pendientes**: abiertas con al menos una acción disponible para el oficial en su etapa efectiva (§3).
   - **En proceso**: abiertas sin acción para él (por ejemplo, entregadas esperando la activación de back office).
-  - **Lo que hice**: sus propios Historial de los últimos 14 días, que ya están en el perfil, con la acción, la fecha y si ya subió. Una asignación que ya se cerró sale del perfil: de ella se muestra solo el número, que viene en el nombre del Historial.
-- **Fecha de carga**: las pestañas Me faltan y En proceso se agrupan por la fecha de creación de la asignación ("Carga del 13/12"), de la más vieja a la más nueva. Se usa `createdon` de Asignación, que ya baja con el perfil: no hace falta bajar Lote.
+  - **Gestionadas**: sus propios Historial de los últimos 14 días, que ya están en el perfil, con la acción, la fecha y si ya subió. Una asignación que ya se cerró sale del perfil: de ella se muestra solo el número, que viene en el nombre del Historial.
+- **Fecha de carga**: las pestañas Pendientes y En proceso se agrupan por la fecha de creación de la asignación ("Carga del 13/12"), de la más vieja a la más nueva. Se usa `createdon` de Asignación, que ya baja con el perfil: no hace falta bajar Lote.
 - Ninguna de las tres cambia el perfil ni el modelo de datos, y no nombra ningún tipo ni acción: sale de la configuración (RNF-13).
 
 ### 4.2 Detalle de la asignación
@@ -107,7 +107,8 @@ Al guardar, en este orden:
 ### 4.5 Pendientes de sincronización
 
 - Cuántos registros faltan subir y la hora de la última sincronización correcta (RF-19, RNF-04).
-- Aviso fijo: "Mantené la app abierta y la pantalla encendida para sincronizar".
+- Aviso fijo: "Mantenga la aplicacion abierta y la pantalla encendida para sincronizar".
+- **Registro de los textos (2026-12-17):** la app trata al oficial de **usted** y con lenguaje formal, sin jerga.
 - **Cómo cuenta la app lo que falta subir es la verificación V-13.** Si la plataforma no lo expone, la app cuenta los Historial propios creados desde el último inicio de sincronización correcto y que todavía no tienen `sanic_fechasincronizacion`.
 
 ## 5. Mockup
