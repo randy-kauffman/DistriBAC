@@ -96,8 +96,8 @@ const yo = { Sup:"supervisor", BO:"bo1", Adm:"admin", Aud:"auditor" };
 const menu = [
   { area:"Operacion", grupos:[
     { g:"Carga", items:[ ["Cargar archivo","carga",["Sup"]], ["Lotes","lotes",["Sup","Adm","Aud"]] ] },
-    { g:"Asignaciones", items:[ ["Asignaciones","asign",["Sup","BO","Adm","Aud"]], ["Clientes","nada",["Sup","BO","Adm","Aud"]] ] },
-    { g:"Seguimiento", items:[ ["Historial","hist",["Sup","BO","Adm","Aud"]], ["Anulaciones","nada",["Sup","BO","Adm","Aud"]] ] } ]},
+    { g:"Asignaciones", items:[ ["Asignaciones","asign",["Sup","BO","Adm","Aud"]], ["Clientes","clientes",["Sup","BO","Adm","Aud"]] ] },
+    { g:"Seguimiento", items:[ ["Historial","hist",["Sup","BO","Adm","Aud"]], ["Anulaciones","anul",["Sup","BO","Adm","Aud"]] ] } ]},
   { area:"Back office", grupos:[
     { g:"Cola", items:[ ["Mi cola","cola",["Sup","BO"]], ["Confirmar en bloque","bloque",["Sup","BO"]] ] } ]},
   { area:"Configuracion", grupos:[
@@ -337,6 +337,43 @@ function publicar() {
   const n = cfgAcciones.reduce((s, a) => s + a[5].length, 0);
   alert(`PublicarConfiguracion validó la configuración y generó la versión 9: ${n} filas de Acción disponible. Los teléfonos la reciben en su próxima sincronización.`);
 }
+// ---------- clientes y anulaciones de ejemplo ----------
+const clientes = [
+  { cif:"001019900101", nom:"Cliente 0101", prop:"oficial3", tels:[["8888-0101","Si"],["2250-0101","No"]], dirs:[["Barrio Ejemplo, casa 1, Managua","Si"]] },
+  { cif:"001019900102", nom:"Cliente 0102", prop:"oficial7", tels:[["8888-0102","Si"]], dirs:[["Residencial Muestra, casa 2","Si"]] },
+  { cif:"001019900103", nom:"Cliente 0103", prop:"oficial3", tels:[["8888-0103","Si"],["2250-0103","Si"]], dirs:[["Barrio Ejemplo, casa 3, Managua","Si"],["Oficina Prueba, piso 4","No"]] },
+  { cif:"001019900104", nom:"Cliente 0104", prop:"oficial2", tels:[["8888-0104","Si"]], dirs:[["Colonia Prueba, casa 4","No"]] },
+  { cif:"001019900105", nom:"Cliente 0105", prop:"oficial2", tels:[["8888-0105","Si"]], dirs:[["Reparto Ejemplo, casa 5","Si"]] },
+  { cif:"001019900106", nom:"Cliente 0106", prop:"supervisor", tels:[["8888-0106","Si"]], dirs:[["Barrio Muestra, casa 6","Si"]] },
+  { cif:"001019900108", nom:"Cliente 0108", prop:"oficial5", tels:[["8888-0108","Si"]], dirs:[["Colonia Ejemplo, casa 8","Si"]] },
+];
+const anulaciones = [
+  ["ANU-00000004","ASG-00000099/1734002/ENTREGAR","ASG-00000099","Registro duplicado","El oficial registro la entrega dos veces por falta de senal.","supervisor","16/12 09:12","Evento en revision resuelto; la etapa no cambio"],
+  ["ANU-00000003","ASG-00000094/1733870/ACTIVAR","ASG-00000094","Error de back office","Se activo la tarjeta equivocada; se revierte.","supervisor","15/12 16:40","Etapa revertida: Activada → Entregada"],
+  ["ANU-00000002","ASG-00000087/1733701/NO_LOCALIZADO","ASG-00000087","Registro en asignacion equivocada","Correspondia a ASG-00000088.","supervisor","13/12 11:05","Sin efecto en la etapa (el evento no la movio)"],
+];
+function vistaClientes() {
+  vistaSimple("Clientes", ["CIF","Nombre","Propietario","Asignaciones abiertas","Telefonos validos"],
+    clientes.map((c,i) => [`<a href="#" data-cl="${i}">${c.cif}</a>`, c.nom, c.prop, asign.filter(a => a.cli === c.nom).length, c.tels.filter(t => t[1]==="Si").length]),
+    '<span class="gris">Sin "Nuevo": los clientes los crea la carga (AM-07). El propietario lo mueve el reparto junto con la asignacion.</span>');
+  document.querySelectorAll("[data-cl]").forEach(l => l.onclick = e => { e.preventDefault(); formCliente(clientes[+l.dataset.cl]); });
+}
+function formCliente(c) {
+  const tabla = (tit, cols, filas) => `<div class="tarjeta"><b>${tit}</b><table><thead><tr>${cols.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("") || `<tr><td class="gris" colspan="${cols.length}">Ninguna</td></tr>`}</tbody></table></div>`;
+  const val = v => v === "Si" ? '<span class="chip ok">Valido</span>' : '<span class="chip mal">No valido</span>';
+  $("#vista").innerHTML = `<div class="barra"><button id="volvercl">← Clientes</button><span class="gris">FRM - DBAC - Cliente - Main</span></div>
+    <h2>${c.nom}</h2>
+    <div class="tarjeta"><div class="fila"><div class="dato"><small>CIF</small>${c.cif}</div><div class="dato"><small>Nombre</small>${c.nom}</div><div class="dato"><small>Propietario</small>${c.prop}</div></div></div>
+    ${tabla("Telefonos", ["Numero","Estado"], c.tels.map(t => [t[0], val(t[1])]))}
+    ${tabla("Direcciones", ["Direccion","Estado"], c.dirs.map(d => [d[0], val(d[1])]))}
+    ${tabla("Asignaciones", ["Numero","Etapa","Propietario","Tarjeta"], asign.filter(a => a.cli === c.nom).map(a => [a.n, etapas[a.etapa], a.prop, a.t4]))}
+    <p class="gris">"No valido": una accion lo marco (por ejemplo, numero equivocado). No baja al telefono y la carga avisa si vuelve a venir (RF-26).</p>`;
+  $("#volvercl").onclick = vistaClientes;
+}
+function vistaAnulaciones() {
+  vistaSimple("Anulaciones", ["Numero","Evento anulado","Asignacion","Motivo","Comentario","Propietario","Creado","Resultado"], anulaciones,
+    '<span class="gris">Se crean desde Revisar › evento › Anular (solo supervisor). El historial no se borra: el evento queda, marcado como anulado. "Resultado" es la propuesta E-18.</span>');
+}
 function vistaSimple(titulo, cols, filas, extra) {
   $("#vista").innerHTML = `<h2>${titulo}</h2><div class="barra">${extra||''}</div><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
@@ -353,6 +390,8 @@ function pintar() {
   else if (v==="tipos") { vistaSimple("Tipos de asignacion · Activos", ["Codigo","Nombre","Activo"], [["ENTREGA_TARJETA","Entrega de tarjeta","Si"]], rol==="Adm"?'<button class="prim" id="pub">Publicar configuracion</button>':''); if ($("#pub")) $("#pub").onclick = () => alert("Environment.sanic_dbac_capi_publicarconfiguracion() → Notify(\"Publicada la version 8\")"); }
   else if (v==="accesos") vistaSimple("Accesos a evidencia", ["Numero","Evidencia","Asignacion","Accedido por","Fecha","Condicion"], [["ACC-00000009","EVI-00000031","ASG-00000101","supervisor","13/12 10:02","Supervisor de la unidad"]]);
   else if (v==="etapas") vistaEtapas();
+  else if (v==="clientes") vistaClientes();
+  else if (v==="anul") vistaAnulaciones();
   else if (v==="acciones") vistaAcciones();
   else if (v==="disp") vistaDisponibles();
   else $("#vista").innerHTML = '<p class="gris">Vista nativa de la tabla (formularios y vistas de 07 §2 y §3).</p>';
