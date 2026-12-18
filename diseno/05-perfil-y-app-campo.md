@@ -64,9 +64,10 @@ Si el destino es una etapa final, la asignación sale de la lista de abiertas en
 - Tres pestañas con su cantidad:
   - **Pendientes**: abiertas con al menos una acción disponible para el oficial en su etapa efectiva (§3).
   - **En proceso**: abiertas sin acción para él (por ejemplo, entregadas esperando la activación de back office).
-  - **Gestionadas**: sus propios Historial de los últimos 14 días, que ya están en el perfil, con la acción, la fecha y si ya subió. Una asignación que ya se cerró sale del perfil: de ella se muestra solo el número, que viene en el nombre del Historial.
+  - **Finalizadas**: las que llegaron a una etapa final en los últimos 14 días, con su desenlace (cambio del 2026-12-17: reemplaza a "Gestionadas", que mostraba acciones sueltas y no se entendía). **Cambia el perfil:** Asignación pasa a bajar `abierta = Sí` **o** cerrada hace 14 días o menos, con una columna nueva `sanic_fechacierre` que escribe `Conciliar` al cerrar (`02`). Que el perfil acepte la condición O es la verificación V-30 (S-I2b); si no la acepta, se usan dos reglas o se resigna la pestaña.
 - **Fecha de carga**: las pestañas Pendientes y En proceso se agrupan por la fecha de creación de la asignación ("Carga del 13/12"), de la más vieja a la más nueva. Se usa `createdon` de Asignación, que ya baja con el perfil: no hace falta bajar Lote.
-- Ninguna de las tres cambia el perfil ni el modelo de datos, y no nombra ningún tipo ni acción: sale de la configuración (RNF-13).
+- Las pestañas no nombran ningún tipo ni acción: salen de la configuración (RNF-13).
+- **El detalle** muestra solo lo necesario para atender: cliente, tarjeta, etapa, aviso de devolución, "También lleva", teléfonos y direcciones. Las acciones y la bitácora van detrás de dos botones, **Registrar acción** y **Ver bitácora**, cada uno en su pantalla.
 
 ### 4.2 Detalle de la asignación
 
@@ -100,7 +101,7 @@ Hoy se asume que lo que se carga lo tiene el oficial en la mano. Se propone que 
 - **En la app**, el detalle muestra la bitácora completa, de la más nueva a la más vieja, más los eventos propios que todavía no se enviaron ("Pendiente de envío"). Si la etapa es "Requisitos no cumplidos", arriba aparece un recuadro **"Devuelta por back office"** con el comentario, la fecha y quién la devolvió.
 - **Demora:** una entrada aparece en el teléfono después de que `Conciliar` la procesa (hasta 5 minutos) y de la sincronización siguiente.
 - **Toca documentos aprobados:** `02` (dos columnas), `03` §5 y §6.2, y `10` cuando exista.
-- **"Gestionadas"** son las acciones que el oficial registró en los últimos 14 días. Cada una dice **"Enviada"** (ya llegó al banco) o **"Pendiente de envío"** (está en el teléfono). Antes decía "Subida", que no se entendía.
+- En la bitácora, un evento propio que todavía no salió del teléfono dice **"Pendiente de envío"**.
 
 ### 4.3 Ejecutar acción
 
@@ -153,3 +154,4 @@ Antes de construir la app se publica un mockup HTML funcional de las pantallas d
 | V-14 | "Usuario por rol" en el perfil filtrada por `sanic_usuarioid eq-userid`: el filtro funciona sobre un lookup a `systemuser` y la app lee el código del rol | S-I2b |
 | V-15 | Tiempo de la primera sincronización con unas 40 asignaciones abiertas y la configuración de Entrega de tarjeta | S-I2b |
 | V-16 | GPS sin conexión: tiempo hasta la primera posición | S-GPS |
+| V-30 | El perfil acepta en Asignación la condición "abierta **o** cerrada hace 14 días o menos" (pestaña Finalizadas) | S-I2b |

@@ -73,7 +73,7 @@
 <script>
 {
 // ---------- datos inventados ----------
-const etapas = { REQUISITOS_NO_CUMPLIDOS:"Requisitos no cumplidos", POR_RECIBIR:"Por recibir", NO_RECIBIDA:"No recibida", POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", EN_DEVOLUCION:"En devolucion" };
+const etapas = { ACTIVADA:"Activada", DOCUMENTADA:"Documentada", DEVUELTA:"Devuelta", REQUISITOS_NO_CUMPLIDOS:"Requisitos no cumplidos", POR_RECIBIR:"Por recibir", NO_RECIBIDA:"No recibida", POR_ENTREGAR:"Por entregar", ENTREGADA:"Entregada", EN_DEVOLUCION:"En devolucion" };
 const asign = [
   { n:"ASG-00000098", cli:"Cliente 0098", cif:"001019900098", tipo:"Entrega de tarjeta", etapa:"POR_ENTREGAR", carga:"2026-12-11", t4:"5521",
     tels:["8888-0098"], dirs:["Reparto Ejemplo, casa 98"] },
@@ -85,6 +85,10 @@ const asign = [
     tels:["8888-0107"], dirs:["Residencial Muestra, casa 7, Managua", "Oficina Ejemplo, piso 2"] },
   { n:"ASG-00000110", cli:"Cliente 0110", cif:"001019900110", tipo:"Entrega de tarjeta", etapa:"ENTREGADA", carga:"2026-12-11", t4:"4821",
     tels:["8888-0110"], dirs:["Colonia Prueba, casa 10"] },
+  { n:"ASG-00000091", cli:"Cliente 0091", cif:"001019900091", tipo:"Entrega de tarjeta", etapa:"DOCUMENTADA", carga:"2026-12-09", t4:"8830",
+    tels:["8888-0091"], dirs:["Colonia Muestra, casa 91"], cerrada:true, cierre:"16/12", exito:true },
+  { n:"ASG-00000085", cli:"Cliente 0085", cif:"001019900085", tipo:"Entrega de tarjeta", etapa:"DEVUELTA", carga:"2026-12-09", t4:"1045",
+    tels:["8888-0085"], dirs:["Barrio Muestra, casa 85"], cerrada:true, cierre:"14/12", exito:false },
   { n:"ASG-00000112", cli:"Cliente 0112", cif:"001019900112", tipo:"Entrega de tarjeta", etapa:"REQUISITOS_NO_CUMPLIDOS", carga:"2026-12-15", t4:"4470",
     tels:["8888-0112"], dirs:["Barrio Prueba, casa 12"] },
   { n:"ASG-00000115", cli:"Cliente 0115", cif:"001019900115", tipo:"Entrega de tarjeta", etapa:"POR_RECIBIR", carga:"2026-12-17", t4:"6604",
@@ -172,16 +176,13 @@ function lista() {
   const pend = abiertas.filter(a => acciones[etapaEfectiva(a)]);
   const porRecibir = abiertas.filter(a => etapaEfectiva(a) === "POR_RECIBIR");
   const proc = abiertas.filter(a => !acciones[etapaEfectiva(a)]);
-  const hechas = eventos.slice().reverse();
+  const fin = asign.filter(a => a.cerrada);
   const tab = (k, t, n) => `<button data-f="${k}" style="flex:1;padding:8px 4px;${filtro===k?'background:var(--azul);color:#fff;border-color:var(--azul)':''}">${t}<br><b>${n}</b></button>`;
   let cuerpo = "";
-  if (filtro === "hechas") {
-    cuerpo = hechas.filter(e => e.asig.toLowerCase().includes(q)).map(e => {
-      const a = asign.find(x => x.n === e.asig);
-      return `<div class="item" ${a ? `data-n="${a.n}"` : ''}><b>${e.asig}</b>${a ? " · " + a.cli : ""}<small>${e.e} · ${e.hora}</small>
-        <span class="chip ${e.estado==='Pendiente'?'gris':''}">${e.estado === "Pendiente" ? "Pendiente de envio" : "Enviada"}</span></div>`;
-    }).join("") || '<p class="nota">Sin gestiones en los ultimos 14 dias.</p>';
-    cuerpo = '<p class="nota">Acciones que usted registro en los ultimos 14 dias. "Enviada": ya llego al banco. "Pendiente de envio": esta en el telefono y se envia al sincronizar.</p>' + cuerpo;
+  if (filtro === "fin") {
+    cuerpo = '<p class="nota">Asignaciones que llegaron a una etapa final en los ultimos 14 dias.</p>' +
+      (fin.filter(a => (a.n + a.cli + a.cif).toLowerCase().includes(q)).map(a => `<div class="item" data-n="${a.n}"><b>${a.n}</b> · ${a.cli}<small>${a.tipo} · cerrada el ${a.cierre}</small>
+        <span class="chip ${a.exito ? '' : 'gris'}" style="${a.exito ? 'background:#dff6dd;color:var(--ok)' : ''}">${etapas[a.etapa]}</span></div>`).join("") || '<p class="nota">Sin asignaciones finalizadas.</p>');
   } else {
     const lista = (filtro === "pend" ? pend : proc).filter(a => (a.n + a.cli + a.cif).toLowerCase().includes(q))
       .sort((x, y) => x.carga.localeCompare(y.carga));
@@ -190,10 +191,11 @@ function lista() {
       lista.filter(a => a.carga === g).map(a => `<div class="item" data-n="${a.n}"><b>${a.n}</b> · ${a.cli}<small>${a.tipo}</small>
         <span class="chip ${filtro==='pend' ? '' : 'gris'}">${etapas[etapaEfectiva(a)]}</span></div>`).join("")).join("")
       || `<p class="nota">${filtro === "pend" ? "No tiene asignaciones pendientes." : "No hay asignaciones en proceso."}</p>`;
+    if (filtro === "proc") cuerpo = '<p class="nota">Asignaciones que usted ya gestiono y que estan en manos de otra area, sin llegar a una etapa final.</p>' + cuerpo;
   }
   return `<div class="cab"><h1 style="font-size:17px">${saludo()}</h1></div>
     <div class="cuerpo">
-      <div style="display:flex;gap:6px;margin-bottom:8px">${tab("pend","Pendientes",pend.length)}${tab("proc","En proceso",proc.length)}${tab("hechas","Gestionadas",hechas.length)}</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">${tab("pend","Pendientes",pend.length)}${tab("proc","En proceso",proc.length)}${tab("fin","Finalizadas",fin.length)}</div>
       ${porRecibir.length && filtro === "pend" ? `<div class="item" style="background:#fff4ce;border-color:#e0c060;cursor:default">
         <b>${porRecibir.length} tarjeta(s) por confirmar recepcion</b><small>Confirme las que recibio fisicamente antes de salir a entregar.</small>
         <button class="prim" id="irRecibir" style="margin-top:8px">Confirmar recepcion</button></div>` : ""}
@@ -235,14 +237,30 @@ function detalle() {
           <small>Entreguelas en la misma visita.</small></div>` : ""; })()}
       <span class="lbl">Telefonos (tocar para llamar)</span>${a.tels.map(t=>`<div><button class="lnk" data-tel="${t}">📞 ${t}</button></div>`).join("")}
       <span class="lbl">Direcciones (tocar para abrir el mapa)</span>${a.dirs.map(d=>`<div><button class="lnk" data-dir="${d}">📍 ${d}</button></div>`).join("")}
-      <span class="lbl">Bitacora de la gestion</span>
-      ${todo.map(x => `<div style="border-left:3px solid ${x.dev ? 'var(--mal)' : x.local ? '#bbb' : 'var(--azul)'};padding:4px 0 6px 10px;margin:6px 0">
-        <div style="font-size:13px"><b>${x.a}</b>${x.local ? ' <span class="chip gris">Pendiente de envio</span>' : ''}</div>
-        <div class="nota">${x.f} · ${x.u}</div>${x.c ? `<div style="font-size:13px;margin-top:2px">${x.c}</div>` : ''}</div>`).join("") || '<div class="nota">Sin movimientos.</div>'}
-      <span class="lbl">Acciones</span>
-      ${acc.length ? acc.map((x,i)=>`<button style="width:100%;margin:4px 0" data-acc="${i}">${x.e}</button>`).join("") : '<p class="nota">No hay acciones disponibles para usted en esta etapa.</p>'}
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+        ${a.cerrada ? '<p class="nota">Asignacion finalizada: no admite acciones.</p>'
+          : acc.length ? `<button class="prim" id="irAcciones">Registrar accion</button>` : '<p class="nota">No hay acciones disponibles para usted en esta etapa.</p>'}
+        <button id="irBitacora">Ver bitacora (${todo.length})</button>
+      </div>
       <div id="launch" class="nota"></div>
     </div>`;
+}
+function pantallaAcciones() {
+  const a = actual, acc = acciones[etapaEfectiva(a)] || [];
+  return `<div class="cab"><button class="lnk" id="atras">← Atras</button><h1>Registrar accion</h1></div>
+    <div class="cuerpo"><p class="nota">${a.n} · ${a.cli} · ${etapas[etapaEfectiva(a)]}</p>
+      ${acc.map((x,i)=>`<button style="width:100%;margin:4px 0;text-align:left" data-acc="${i}"><b>${x.e}</b><br><small class="nota">${x.canal === "Back office" ? "Sin visita ni llamada" : x.canal}</small></button>`).join("")}</div>`;
+}
+function pantallaBitacora() {
+  const a = actual;
+  const bit = (bitacoras[a.n] || []).slice();
+  const locales = eventos.filter(e => e.asig === a.n && e.estado === "Pendiente").map(e => ({ f:e.hora, a:e.e, u:nombre + " (oficial)", c:"", local:true }));
+  const todo = bit.concat(locales).reverse();
+  return `<div class="cab"><button class="lnk" id="atras">← Atras</button><h1>Bitacora</h1></div>
+    <div class="cuerpo"><p class="nota">${a.n} · ${a.cli}. De lo mas nuevo a lo mas viejo.</p>
+      ${todo.map(x => `<div style="border-left:3px solid ${x.dev ? 'var(--mal)' : x.local ? '#bbb' : 'var(--azul)'};padding:4px 0 6px 10px;margin:8px 0">
+        <div style="font-size:14px"><b>${x.a}</b>${x.local ? ' <span class="chip gris">Pendiente de envio</span>' : ''}</div>
+        <div class="nota">${x.f} · ${x.u}</div>${x.c ? `<div style="font-size:14px;margin-top:2px">${x.c}</div>` : ''}</div>`).join("") || '<p class="nota">Sin movimientos.</p>'}</div>`;
 }
 function aplica(r) { return !r.cond || valores[r.cond[0]] === r.cond[1]; }
 function formulario() {
@@ -383,7 +401,10 @@ function pintar() {
   pintarSync();
   pintarFlujo(pantalla !== "lista" && actual ? etapaEfectiva(actual) : null);
   const p = $("#pant");
-  p.innerHTML = pantalla === "lista" ? lista() : pantalla === "recibir" ? recibir() : pantalla === "detalle" ? detalle() : formulario();
+  p.innerHTML = pantalla === "lista" ? lista() : pantalla === "recibir" ? recibir() : pantalla === "detalle" ? detalle()
+    : pantalla === "acciones" ? pantallaAcciones() : pantalla === "bitacora" ? pantallaBitacora() : formulario();
+  if ($("#irAcciones")) $("#irAcciones").onclick = () => { pantalla = "acciones"; pintar(); };
+  if ($("#irBitacora")) $("#irBitacora").onclick = () => { pantalla = "bitacora"; pintar(); };
   if ($("#irRecibir")) $("#irRecibir").onclick = () => { pantalla = "recibir"; pintar(); };
   p.querySelectorAll("[data-otra]").forEach(b => b.onclick = () => { actual = asign.find(a => a.n === b.dataset.otra); pintar(); });
   if ($("#todas")) $("#todas").onclick = () => p.querySelectorAll("[data-r]").forEach(c => c.checked = true);
@@ -397,7 +418,7 @@ function pintar() {
   if ($("#q")) $("#q").oninput = e => { buscar = e.target.value; pintar(); const q = $("#q"); q.focus(); q.setSelectionRange(buscar.length, buscar.length); };
   p.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filtro = b.dataset.f; pintar(); });
   p.querySelectorAll("[data-n]").forEach(d => d.onclick = () => { actual = asign.find(a => a.n === d.dataset.n); pantalla = "detalle"; pintar(); });
-  if ($("#atras")) $("#atras").onclick = () => { pantalla = pantalla === "accion" ? "detalle" : "lista"; pintar(); };
+  if ($("#atras")) $("#atras").onclick = () => { pantalla = { accion:"acciones", acciones:"detalle", bitacora:"detalle" }[pantalla] || "lista"; pintar(); };
   p.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => { accion = (acciones[etapaEfectiva(actual)])[+b.dataset.acc]; valores = {}; fotos = {}; canalSel = ""; pantalla = "accion"; pintar(); });
   p.querySelectorAll("[data-tel]").forEach(b => b.onclick = () => $("#launch").textContent = `Launch("tel:${b.dataset.tel}") — abre el marcador del teléfono`);
   p.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => $("#launch").textContent = `Launch("geo:0,0?q=…") — abre la app de mapas`);
