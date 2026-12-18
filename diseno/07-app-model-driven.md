@@ -31,14 +31,16 @@ Lo del Corte B (página "Copiar acción", vistas de cruces e incidencias, mapa d
 | | | Anulaciones | Tabla Anulacion | Sup, BO, Adm, Aud |
 | Back office | Cola | Mi cola | Tabla Asignacion, vista "Mi cola" | Sup, BO |
 | | | Confirmar en bloque | Página `CPage - DBAC - Revision de asignacion`, sin registro (AM-04). Privilegio: `Create` sobre `sanic_dbac_tbl_historial` | Sup, BO |
-| Configuracion | Flujo | Tipos, Etapas, Acciones, Requisitos, Campos de captura | Tablas | Sup, BO, Adm, Aud (solo Adm edita) |
-| | Personas | Roles funcionales, Usuarios por rol, Mapeo de identificadores | Tablas | ídem |
-| | Carga | Columnas de plantilla, Columnas por tipo | Tablas | ídem |
-| | Catalogos | Catalogos, Valores de catalogo | Tablas | ídem |
-| | Publicado | Acciones disponibles | Tabla, solo lectura | ídem |
+| Configuracion | Flujo | Tipos, Etapas, Acciones, Requisitos, Campos de captura | Tablas | Sup, Adm, Aud (solo Adm edita). **No BO** (ver nota) |
+| | Personas | Roles funcionales, Usuarios por rol, Mapeo de identificadores | Tablas | Sup, Adm, Aud |
+| | Carga | Columnas de plantilla, Columnas por tipo | Tablas | Sup, Adm, Aud |
+| | Catalogos | Catalogos, Valores de catalogo | Tablas | Sup, Adm, Aud |
+| | Publicado | Acciones disponibles | Tabla, solo lectura | Sup, Adm, Aud |
 | Auditoria | Accesos | Accesos a evidencia | Tabla | Adm, Aud |
 
 Etiquetas del sitemap en 3082 y 1033 (DD-09). La app arranca en "Asignaciones".
+
+**El área Configuración no se muestra a back office** (decisión del dueño de la solución, 2026-12-17). Back office **sigue leyendo** esas tablas, porque la página de Revisión las necesita (acciones disponibles, acciones, etapas, usuarios por rol, catálogos), así que no se le pueden quitar privilegios. Se oculta en el sitemap: cada entrada del área exige el privilegio `Read` sobre `sanic_dbac_tbl_lote`, que tienen Supervisor, Administrador y Auditoría y back office no (`04`). Es un indicador indirecto: si algún día back office recibe lectura de Lote, vuelve a ver el área. Lo verifica V-28.
 
 ## 2. Vistas
 
