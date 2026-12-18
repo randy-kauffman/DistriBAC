@@ -99,8 +99,8 @@ const menu = [
   { area:"Back office", grupos:[
     { g:"Cola", items:[ ["Mi cola","cola",["Sup","BO"]], ["Confirmar en bloque","bloque",["Sup","BO"]] ] } ]},
   { area:"Configuracion", grupos:[
-    { g:"Flujo", items:[ ["Tipos","tipos",["Sup","BO","Adm","Aud"]], ["Etapas","nada",["Sup","BO","Adm","Aud"]], ["Acciones","nada",["Sup","BO","Adm","Aud"]] ] },
-    { g:"Publicado", items:[ ["Acciones disponibles","nada",["Sup","BO","Adm","Aud"]] ] } ]},
+    { g:"Flujo", items:[ ["Tipos","tipos",["Sup","BO","Adm","Aud"]], ["Etapas","etapas",["Sup","BO","Adm","Aud"]], ["Acciones","acciones",["Sup","BO","Adm","Aud"]] ] },
+    { g:"Publicado", items:[ ["Acciones disponibles","disp",["Sup","BO","Adm","Aud"]] ] } ]},
   { area:"Auditoria", grupos:[
     { g:"Accesos", items:[ ["Accesos a evidencia","accesos",["Adm","Aud"]] ] } ]},
 ];
@@ -274,6 +274,74 @@ function paginaCarga(modoLote) {
   };
 }
 
+// ---------- configuración de ejemplo (la carga el Administrador funcional) ----------
+const cfgEtapas = [
+  ["POR_RECIBIR","Por recibir",1,"Si","No","","Campo",""],
+  ["NO_RECIBIDA","No recibida",2,"No","No","","Back office","SUPERVISOR"],
+  ["POR_ENTREGAR","Por entregar",3,"No","No","","Campo",""],
+  ["REQUISITOS_NO_CUMPLIDOS","Requisitos no cumplidos",4,"No","No","","Campo",""],
+  ["ENTREGADA","Entregada",5,"No","No","","Back office","ACTIVACION"],
+  ["ACTIVADA","Activada",6,"No","No","","Back office","DOCUMENTACION"],
+  ["DOCUMENTADA","Documentada",7,"No","Si","Exitoso","no aplica",""],
+  ["EN_DEVOLUCION","En devolucion",8,"No","No","","Back office","RECEPTOR"],
+  ["DEVUELTA","Devuelta",9,"No","Si","No exitoso","no aplica",""],
+];
+// acción: código, nombre, etapa, destino, canal, roles, permite bloque, invalida tel/dir, borra evidencia, requisitos
+const cfgAcciones = [
+  ["CONFIRMAR_RECEPCION","Confirmar recepcion","POR_RECIBIR","POR_ENTREGAR","Back office",["OFICIAL"],"Si","No","No",[["COMENTARIO","Comentario","Comentario","No",""]]],
+  ["REPORTAR_NO_RECIBIDA","Reportar no recibida","POR_RECIBIR","NO_RECIBIDA","Back office",["OFICIAL"],"No","No","No",[["COMENTARIO","Comentario","Comentario","Si",""]]],
+  ["ENTREGAR","Entregar","POR_ENTREGAR","ENTREGADA","Presencial",["OFICIAL"],"No","No","No",[
+    ["FOTO_FRENTE","Frente de la cedula","Foto","Si","min. 1"],["FOTO_REVERSO","Reverso de la cedula","Foto","Si","min. 1"],
+    ["RECEPTOR_TITULAR","¿La recibe el titular?","Campo (Si o no)","Si",""],["NOMBRE_RECEPTOR","Nombre de quien recibe","Campo (sensible)","Si","si titular = No"],
+    ["NUMERO_ID","Numero de identificacion","Campo (sensible)","Si","si titular = No"],["COMENTARIO","Comentario","Comentario","No",""]]],
+  ["NO_LOCALIZADO","No localizado","POR_ENTREGAR","POR_ENTREGAR","Presencial",["OFICIAL"],"No","No","No",[["COMENTARIO","Comentario","Comentario","Si",""]]],
+  ["SIN_RESPUESTA","Llamada sin respuesta","POR_ENTREGAR","POR_ENTREGAR","Telefonica",["OFICIAL"],"No","No","No",[["COMENTARIO","Comentario","Comentario","No",""]]],
+  ["DEVOLVER","Devolver al banco","POR_ENTREGAR","EN_DEVOLUCION","Presencial",["OFICIAL"],"No","Direccion","No",[["MOTIVO","Motivo","Campo (catalogo)","Si",""],["COMENTARIO","Comentario","Comentario","Si",""]]],
+  ["COMPLETAR_REQUISITOS","Completar requisitos","REQUISITOS_NO_CUMPLIDOS","ENTREGADA","Presencial",["OFICIAL"],"No","No","No",[["FOTO_FRENTE","Frente de la cedula","Foto","Si","min. 1"],["FOTO_REVERSO","Reverso de la cedula","Foto","Si","min. 1"],["COMENTARIO","Comentario","Comentario","No",""]]],
+  ["ACTIVAR","Activar tarjeta","ENTREGADA","ACTIVADA","Back office",["ACTIVACION"],"No","No","No",[["COMENTARIO","Comentario","Comentario","No",""]]],
+  ["DEVOLVER_OFICIAL","Devolver al oficial (requisitos no cumplidos)","ENTREGADA","REQUISITOS_NO_CUMPLIDOS","Back office",["ACTIVACION"],"No","No","No",[["COMENTARIO","Que requisitos no se cumplieron","Comentario","Si",""]]],
+  ["DOCS_CM","Documentos cargados en el Content Manager","ACTIVADA","DOCUMENTADA","Back office",["DOCUMENTACION"],"No","No","Si",[["COMENTARIO","Comentario","Comentario","No",""]]],
+  ["RECIBIR","Confirmar recepcion","EN_DEVOLUCION","DEVUELTA","Back office",["RECEPTOR","SUPERVISOR"],"Si","No","No",[["COMENTARIO","Comentario","Comentario","No",""]]],
+];
+const etq = c => (cfgEtapas.find(e => e[0] === c) || [c, c])[1];
+const esFinal = c => (cfgEtapas.find(e => e[0] === c) || [])[4] === "Si";
+function vistaEtapas() {
+  vistaSimple("Etapas · Activas (Entrega de tarjeta)", ["Codigo","Nombre","Orden","Inicial","Final","Desenlace","Modo de atencion","Rol de cola"],
+    cfgEtapas.map(e => e.map(x => x || "—")), '<span class="gris">El Administrador funcional las crea y edita aqui (formulario nativo). No llegan al telefono hasta publicar.</span>');
+}
+function vistaAcciones() {
+  vistaSimple("Acciones · Activas (Entrega de tarjeta)", ["Codigo","Nombre","Etapa","Etapa destino","Canal","Roles","Permite bloque","Requisitos"],
+    cfgAcciones.map((a,i) => [`<a href="#" data-ac="${i}">${a[0]}</a>`, a[1], etq(a[2]), etq(a[3]), a[4], a[5].join(", "), a[6], a[9].length]),
+    (rol==="Adm"?'<button class="prim" id="pub">Publicar configuracion</button> ':'') + '<span class="gris">Abra una accion para ver sus requisitos y roles.</span>');
+  document.querySelectorAll("[data-ac]").forEach(l => l.onclick = e => { e.preventDefault(); formAccion(cfgAcciones[+l.dataset.ac]); });
+  if ($("#pub")) $("#pub").onclick = publicar;
+}
+function formAccion(a) {
+  const ro = rol !== "Adm";
+  const campo = (l, v) => `<div class="dato" style="min-width:180px"><small>${l}</small>${ro ? v : `<input type="text" value="${v}" style="width:180px">`}</div>`;
+  $("#vista").innerHTML = `
+    <div class="barra"><button id="volverac">← Acciones</button>${ro ? '<span class="gris">Solo lectura: su rol no edita la configuracion</span>' : '<button>Guardar</button>'}</div>
+    <h2>${a[1]} <span class="gris">· FRM - DBAC - Accion - Main</span></h2>
+    <div class="tarjeta"><div class="fila">${campo("Codigo",a[0])}${campo("Nombre",a[1])}${campo("Etapa",etq(a[2]))}${campo("Etapa destino",etq(a[3]))}${campo("Canal",a[4])}
+      ${campo("Permite bloque",a[6])}${campo("Invalida telefono / direccion",a[7])}${campo("Borra evidencia",a[8])}${campo("Activo","Si")}</div></div>
+    <div class="tarjeta"><b>Requisitos</b> <span class="gris">(subgrid; en el orden en que se piden)</span>
+      <table><thead><tr><th>Codigo</th><th>Lo que ve el oficial</th><th>Tipo</th><th>Obligatorio</th><th>Minimo / condicion</th></tr></thead>
+      <tbody>${a[9].map(r => `<tr>${r.map(x => `<td>${x || "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="tarjeta"><b>Roles que la ejecutan</b> <span class="gris">(relacion muchos a muchos)</span>
+      <table><tbody>${a[5].map(r => `<tr><td>${r}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#volverac").onclick = vistaAcciones;
+}
+function vistaDisponibles() {
+  const filas = [];
+  cfgAcciones.forEach(a => a[5].forEach(r => filas.push([`ENTREGA_TARJETA/${a[2]}/${a[0]}/${r}`, a[1], r, etq(a[2]), etq(a[3]), esFinal(a[3]) ? "Si" : "No", a[4], a[6], `${a[9].length} req. (JSON)`, 8])));
+  vistaSimple("Acciones disponibles · Vigentes (version 8)", ["Clave","Accion","Rol","Etapa","Etapa destino","Destino final","Canal","Permite bloque","Requisitos","Version"], filas,
+    (rol==="Adm"?'<button class="prim" id="pub">Publicar configuracion</button> ':'') + '<span class="gris">Solo lectura. La genera "Publicar configuracion": una fila por tipo, etapa, accion y rol. Es lo que baja al telefono.</span>');
+  if ($("#pub")) $("#pub").onclick = publicar;
+}
+function publicar() {
+  const n = cfgAcciones.reduce((s, a) => s + a[5].length, 0);
+  alert(`PublicarConfiguracion validó la configuración y generó la versión 9: ${n} filas de Acción disponible. Los teléfonos la reciben en su próxima sincronización.`);
+}
 function vistaSimple(titulo, cols, filas, extra) {
   $("#vista").innerHTML = `<h2>${titulo}</h2><div class="barra">${extra||''}</div><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
@@ -289,6 +357,9 @@ function pintar() {
   else if (v==="hist") vistaSimple("Historial · Para revision", ["Nombre","Asignacion","Evento","Motivo","Propietario","Fecha disp."], [["ASG-00000103/4/NO_LOCALIZADO","ASG-00000103","Accion","Foto faltante","oficial3","13/12 07:15"]]);
   else if (v==="tipos") { vistaSimple("Tipos de asignacion · Activos", ["Codigo","Nombre","Activo"], [["ENTREGA_TARJETA","Entrega de tarjeta","Si"]], rol==="Adm"?'<button class="prim" id="pub">Publicar configuracion</button>':''); if ($("#pub")) $("#pub").onclick = () => alert("Environment.sanic_dbac_capi_publicarconfiguracion() → Notify(\"Publicada la version 8\")"); }
   else if (v==="accesos") vistaSimple("Accesos a evidencia", ["Numero","Evidencia","Asignacion","Accedido por","Fecha","Condicion"], [["ACC-00000009","EVI-00000031","ASG-00000101","supervisor","13/12 10:02","Supervisor de la unidad"]]);
+  else if (v==="etapas") vistaEtapas();
+  else if (v==="acciones") vistaAcciones();
+  else if (v==="disp") vistaDisponibles();
   else $("#vista").innerHTML = '<p class="gris">Vista nativa de la tabla (formularios y vistas de 07 §2 y §3).</p>';
 }
 $("#rol").onchange = e => { rol = e.target.value; actual = { Sup:"asign", BO:"cola", Adm:"tipos", Aud:"accesos" }[rol]; pintar(); };
